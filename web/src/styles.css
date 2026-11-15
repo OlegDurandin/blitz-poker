@@ -203,7 +203,7 @@ p {
   --w: 56px;
   position: relative;
   width: var(--w);
-  height: calc(var(--w) * 1.4);
+  height: calc(var(--w) * 1.25);
   flex: none;
   border-radius: calc(var(--w) * 0.12);
   background: var(--card-face);
@@ -2275,7 +2275,7 @@ p {
 .ring-seat__cards {
   display: flex;
   gap: 3px;
-  min-height: calc(clamp(34px, 10vw, 44px) * 1.4);
+  min-height: calc(clamp(34px, 10vw, 44px) * 1.25);
   align-items: center;
 }
 
