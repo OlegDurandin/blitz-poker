@@ -24,7 +24,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
-    "@vkontakte/vk-miniapps-deploy": "^1.0.3",
+    "@vkontakte/vk-miniapps-deploy": "^1.0.4",
     "@vkontakte/vk-tunnel": "^0.2.10",
     "typescript": "~5.9.3",
     "vite": "^8.3.5",
