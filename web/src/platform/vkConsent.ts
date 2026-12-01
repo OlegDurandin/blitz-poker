@@ -1,7 +1,7 @@
-export const vkTerms = import.meta.env.VITE_VK_TERMS_URL || './legal/vk/terms.html';
-export const vkPolicy = import.meta.env.VITE_VK_PRIVACY_URL || './legal/vk/privacy.html';
+export const vkTerms = import.meta.env.VITE_VK_TERMS_URL || 'https://dev.vk.ru/ru/user-agreement';
+export const vkPolicy = import.meta.env.VITE_VK_PRIVACY_URL || 'https://dev.vk.ru/ru/privacy-policy';
 export const vkRating = '18+';
-export const vkNotice = import.meta.env.VITE_VK_NOTICE_VERSION || '2026-12-01.2';
+export const vkNotice = import.meta.env.VITE_VK_NOTICE_VERSION || '2026-12-01.vk-standard';
 export type VkChoice = 'basic' | 'profile' | 'declined' | 'review';
 let visit: { key: string; value: VkChoice } | undefined;
 
