@@ -1,5 +1,7 @@
 target
 web
+!web/public/legal/vk/terms.html
+!web/public/legal/vk/privacy.html
 deploy
 .git
 .env

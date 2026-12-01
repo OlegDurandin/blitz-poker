@@ -13,7 +13,7 @@ use crate::{telegram, vk};
 use axum::extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::{SinkExt, StreamExt};
@@ -46,6 +46,14 @@ pub fn router(hub: Arc<Hub>) -> Router {
         .route("/api/ticket", post(ticket))
         .route("/ws", get(ws))
         .route("/health", get(health))
+        .route(
+            "/legal/vk/terms.html",
+            get(async || Html(include_str!("../../../web/public/legal/vk/terms.html"))),
+        )
+        .route(
+            "/legal/vk/privacy.html",
+            get(async || Html(include_str!("../../../web/public/legal/vk/privacy.html"))),
+        )
         .route("/api/me/profile", get(personal_profile))
         .route("/api/me/daily-challenges", get(daily_challenges))
         .route(
