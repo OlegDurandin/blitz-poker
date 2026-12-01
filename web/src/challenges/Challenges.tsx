@@ -1,6 +1,7 @@
 import { Segments } from './Segments';
 import { useMemo, useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/Dialog';
+import { PokerChallengesIcon } from '../components/icons';
 import { challengeEngine } from '../engine/engine';
 import { accountKey } from '../profile/api';
 import { ChallengeTask } from './ChallengeTask';
@@ -28,7 +29,7 @@ export function ChallengesCard({ onOpen, onContinue }: { onOpen: () => void; onC
   const unfinished = p.current && p.current.cursor < p.current.challenge_ids.length;
   return <section className="challenges-home-entry">
     <button className="home-mode challenges-home-card" onClick={onOpen}>
-      <span className="challenges-emblem" aria-hidden="true">♠</span>
+      <PokerChallengesIcon />
       <span><strong>{t('title')}</strong><small>{t('subtitle')}</small><small>{t('daily_progress', { done: daily?.first.length ?? 0, total: attempts(p).length })}</small></span>
       <span aria-hidden="true">›</span>
     </button>

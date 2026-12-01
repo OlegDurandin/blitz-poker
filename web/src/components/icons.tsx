@@ -65,6 +65,23 @@ export function QuickPlayIcon() {
   );
 }
 
+export function PokerChallengesIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="23" fill="#183B32" stroke="#698B71" strokeWidth="1.5" />
+      <g transform="rotate(-12 21 24)">
+        <rect x="11" y="9" width="21" height="29" rx="3" fill="#FFF2D3" />
+        <path d="m15 12 2 3-2 3-2-3z" fill="#9B592C" />
+        <path d="M22 17c-2 3-6 5-6 8a3.3 3.3 0 0 0 5.4 2.5L20 31h4l-1.4-3.5A3.3 3.3 0 0 0 28 25c0-3-4-5-6-8Z" fill="#1B4439" />
+      </g>
+      <path d="m33 31 6 6" stroke="#193C32" strokeWidth="6" strokeLinecap="round" />
+      <path d="m33 31 6 6" stroke="#EAC475" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="30" cy="28" r="6" fill="#2D5949" stroke="#EAC475" strokeWidth="3" />
+      <path d="M27.5 27a2.7 2.7 0 0 1 2.5-2" fill="none" stroke="#C9E9D1" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Trophy() {
   return (
     <svg className="result-icon" viewBox="0 0 96 96" aria-hidden="true">

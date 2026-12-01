@@ -1,6 +1,6 @@
 import { Challenges, ChallengesCard } from './challenges/Challenges';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DailyCard, DailyScreen } from './daily/DailyChallenges';
+import { DailyScreen } from './daily/DailyChallenges';
 import { useDailyChallenges } from './daily/useDailyChallenges';
 import { ProfileScreen } from './profile/Profile';
 import { accountKey, syncLocal } from './profile/api';
@@ -329,7 +329,6 @@ export function App() {
           onRules={() => setRulesOpen(true)}
           onStats={openStats}
           challengesCard={<ChallengesCard onOpen={() => setScreen({ name: 'challenges' })} onContinue={() => setScreen({ name: 'challenges', resume: true })} />}
-          dailyCard={<DailyCard state={daily} onOpen={() => setDailyOpen(true)} />}
           onProfile={PVP_URL && (platform.canHost || devUserId() !== null) ? () => setProfileOpen(true) : undefined}
           onDuel={
             // Hosting needs a messenger sign-in; guests can only join by code.

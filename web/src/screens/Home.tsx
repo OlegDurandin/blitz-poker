@@ -10,7 +10,6 @@ import { completedMatches, type Stats } from '../game/storage';
 import { BUILD } from '../pvp/config';
 
 interface Props {
-  dailyCard?: ReactNode;
   challengesCard?: ReactNode;
   stats: Stats;
   hasSavedMatch: boolean;
@@ -80,7 +79,6 @@ export function Home(p: Props) {
           <span aria-hidden="true">›</span>
         </button>
         {p.challengesCard}
-        {p.dailyCard}
         {p.onJoinByCode && <button className="home-mode home-mode--code" onClick={p.onJoinByCode}><span aria-hidden="true">⌘</span><strong>Войти по коду</strong><span aria-hidden="true">›</span></button>}
         <button className="home-more" onClick={() => setModes(true)}>Все режимы и выбор бота <span aria-hidden="true">›</span></button>
       </div>
