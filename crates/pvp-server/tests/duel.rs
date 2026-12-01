@@ -878,6 +878,9 @@ async fn play_table(c: &mut Client, table_id: &str, first: Value) -> Value {
         let version = game["state_version"].as_u64().unwrap();
         if game["clock"]["my_turn"] == true && version > acted {
             acted = version;
+            // Two long matches share a socket. Pace this synthetic player below
+            // the production limit of 60 messages per 10 s, including lobby commands.
+            tokio::time::sleep(Duration::from_millis(200)).await;
             c.send(json!({
                 "type": "table_action",
                 "table_id": table_id,
