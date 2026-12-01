@@ -83,7 +83,7 @@ export const vk: Platform = {
     void bridge.supportsAsync('VKWebAppShowBannerAd').then(async supported => {
       if (!supported || generation !== bannerGeneration) return;
       bannerRequested = true;
-      await bridge.send('VKWebAppShowBannerAd', { banner_location: 'top', layout_type: 'resize' });
+      await bridge.send('VKWebAppShowBannerAd', { banner_location: 'bottom', layout_type: 'resize' });
       if (!bannerRequested) await bridge.send('VKWebAppHideBannerAd');
     }).catch(() => {});
   },

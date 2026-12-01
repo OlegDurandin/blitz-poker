@@ -34,7 +34,7 @@ it('cancels a pending native banner on leaving history and hides a displayed one
   sdk.supportsAsync.mockResolvedValue(true); sdk.send.mockResolvedValue({ result: true });
   vk.historyBanner!(true);
   await Promise.resolve(); await Promise.resolve();
-  expect(sdk.send).toHaveBeenCalledWith('VKWebAppShowBannerAd', {banner_location:'top', layout_type:'resize'});
+  expect(sdk.send).toHaveBeenCalledWith('VKWebAppShowBannerAd', {banner_location:'bottom', layout_type:'resize'});
   vk.historyBanner!(false);
   expect(sdk.send).toHaveBeenCalledWith('VKWebAppHideBannerAd');
 });

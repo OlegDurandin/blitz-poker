@@ -3163,10 +3163,10 @@ button.home-profile { background: transparent; color: inherit; border: 0; font: 
 .vk-welcome .btn { margin-block: 4px; }
 .vk-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .vk-links a { color: inherit; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
-/* VK shrinks the viewport for its top banner. Keep a non-interactive gutter
+/* VK shrinks the viewport for its bottom banner. Keep a non-interactive gutter
    even when the history scrolls. */
 .stats--vk-banner {
-  margin-top: 24px;
+  margin-bottom: 24px;
   max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
 }
