@@ -12,8 +12,9 @@
 //!   every extra opponent.
 
 use super::{
-    ITERATIONS, Personality, Read, Situation, Style, all_in, decide, p, passive, play_postflop,
-    preflop_equity, push_share, raise_to, sanitize, strong_draw, style, top_share,
+    ITERATIONS, Personality, Read, Situation, Style, all_in, observed_aggression, p, passive,
+    play_postflop, policy, preflop_equity, push_share, raise_to, sanitize, strong_draw, style,
+    top_share,
 };
 use poker_core::card::full_deck;
 use poker_core::rng::Rng;
@@ -32,11 +33,22 @@ pub fn decide_table(view: &TableView, opponent: Opponent, seed: u64) -> PlayerAc
         return passive(legal);
     };
     if view.dealt.iter().filter(|&&d| d).count() == 2 {
-        return decide(
-            &heads_up_view(view, hole),
+        let opp = view
+            .dealt
+            .iter()
+            .enumerate()
+            .find(|&(s, dealt)| s != view.me && *dealt)
+            .unwrap()
+            .0;
+        let duel = heads_up_view(view, hole, opp);
+        let action = policy(
+            &duel,
+            legal,
             Personality::Standard(opponent),
             seed,
+            aggression_frequency(view, opp),
         );
+        return sanitize(legal, action);
     }
     let st = style(opponent);
     let mut rng = Rng::new(seed);
@@ -51,11 +63,8 @@ pub fn decide_table(view: &TableView, opponent: Opponent, seed: u64) -> PlayerAc
 
 /// A table with two players dealt in, as the duel engine would show it to
 /// the bot (seat `Bot`); the other dealt seat becomes `Human`.
-fn heads_up_view(v: &TableView, hole: [Card; 2]) -> PlayerView {
+fn heads_up_view(v: &TableView, hole: [Card; 2], opp: usize) -> PlayerView {
     let me = v.me;
-    let opp = (0..v.dealt.len())
-        .find(|&s| s != me && v.dealt[s])
-        .expect("two seats dealt in");
     let seat = |s: usize| if s == me { Seat::Bot } else { Seat::Human };
     let pair = |x: &[u32]| [x[opp], x[me]];
     PlayerView {
@@ -166,7 +175,7 @@ impl Spot {
             .actions
             .iter()
             .rev()
-            .filter(|a| a.street < v.street)
+            .filter(|a| a.street < v.street && a.street.next() == v.street)
             .find(|a| aggressive(a))
             .map(|a| a.seat);
         Spot {
@@ -226,17 +235,11 @@ fn seat_range(v: &TableView, seat: usize) -> f64 {
 /// shrunk towards a typical 0.3 while the sample is small.
 fn aggression_frequency(v: &TableView, seat: usize) -> f64 {
     let past = v.history.iter().flat_map(|h| h.actions.iter());
-    let (mut aggr, mut vol) = (0.0, 0.0);
-    for a in past.chain(v.actions.iter()).filter(|a| a.seat == seat) {
-        if aggressive(a) {
-            aggr += 1.0;
-        }
-        if voluntary(a) {
-            vol += 1.0;
-        }
-    }
-    const PRIOR_WEIGHT: f64 = 8.0;
-    (aggr + 0.3 * PRIOR_WEIGHT) / (vol + PRIOR_WEIGHT)
+    observed_aggression(
+        past.chain(&v.actions)
+            .filter(|a| a.seat == seat)
+            .map(|a| a.kind),
+    )
 }
 
 /// Equity against several players, each holding a hand from the top
@@ -593,8 +596,8 @@ mod tests {
         let view = t.view(1);
         for o in Opponent::ALL {
             for seed in 0..20 {
-                let duel = decide(
-                    &heads_up_view(&view, view.hole.unwrap()),
+                let duel = crate::decide(
+                    &heads_up_view(&view, view.hole.unwrap(), 0),
                     Personality::Standard(o),
                     seed,
                 );

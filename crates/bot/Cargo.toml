@@ -7,3 +7,7 @@ description = "Bot Alex: decisions made only from a player-restricted view"
 
 [dependencies]
 poker-core.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

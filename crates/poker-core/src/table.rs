@@ -385,8 +385,14 @@ impl Table {
 
     /// A seed for bot randomness that is stable for a given decision point.
     pub fn decision_seed(&self) -> u64 {
-        let salt = ((self.hand.number as u64) << 32) | self.hand.actions.len() as u64;
-        self.rng.derive(salt)
+        let h = &self.hand;
+        crate::rng::bot_seed(
+            h.number,
+            h.actions.len(),
+            h.pot,
+            h.to_act.map(|s| h.hole(s)),
+            h.board(),
+        )
     }
 
     fn start_hand(&mut self, number: u8, button: usize, preset: Option<Vec<Card>>) {

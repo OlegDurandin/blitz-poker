@@ -1,0 +1,2382 @@
+{
+  "matches_per_pair": 10000,
+  "pairs": [
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.17551771429687005,
+            "n": 204891,
+            "sum": 35962.0
+          },
+          "call_facing_price": {
+            "mean": 0.5692422598328659,
+            "n": 70961,
+            "sum": 40394.0
+          },
+          "fold_facing_price": {
+            "mean": 0.2262369470554248,
+            "n": 70961,
+            "sum": 16054.0
+          },
+          "mean_size_pot": {
+            "mean": 0.749861901363984,
+            "n": 53482,
+            "sum": 40104.11420874859
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.02633595423908322,
+            "n": 204891,
+            "sum": 5396.0
+          },
+          "pfr": {
+            "mean": 0.23248193460685412,
+            "n": 69885,
+            "sum": 16247.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.6016290382533089,
+            "n": 61877,
+            "sum": 37227.0
+          },
+          "raises_per_decision": {
+            "mean": 0.08550888033149333,
+            "n": 204891,
+            "sum": 17520.0
+          },
+          "vpip": {
+            "mean": 0.5366530729054876,
+            "n": 69885,
+            "sum": 37504.0
+          },
+          "win_rate": {
+            "mean": 0.506,
+            "n": 10000,
+            "sum": 5060.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.11761488996586773,
+            "n": 212116,
+            "sum": 24948.0
+          },
+          "call_facing_price": {
+            "mean": 0.7463058935598371,
+            "n": 88181,
+            "sum": 65810.0
+          },
+          "fold_facing_price": {
+            "mean": 0.1461539333870108,
+            "n": 88181,
+            "sum": 12888.0
+          },
+          "mean_size_pot": {
+            "mean": 0.8508985712658256,
+            "n": 35894,
+            "sum": 30542.15331701554
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.029384864885251466,
+            "n": 212116,
+            "sum": 6233.0
+          },
+          "pfr": {
+            "mean": 0.14277742004722044,
+            "n": 69885,
+            "sum": 9978.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.41680739847205467,
+            "n": 62175,
+            "sum": 25915.0
+          },
+          "raises_per_decision": {
+            "mean": 0.05160383940862547,
+            "n": 212116,
+            "sum": 10946.0
+          },
+          "vpip": {
+            "mean": 0.5948200615296558,
+            "n": 69885,
+            "sum": 41569.0
+          },
+          "win_rate": {
+            "mean": 0.4871,
+            "n": 10000,
+            "sum": 4871.0
+          }
+        }
+      ],
+      "players": [
+        "novice",
+        "station"
+      ],
+      "stats": [
+        {
+          "draws": 69,
+          "first_bb_wins": 2556,
+          "first_button_wins": 2504,
+          "hands": 69885,
+          "pfr_hands": 16247,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 22586,
+              "checks": 16988,
+              "decisions": 65041,
+              "effective_shoves": 5747,
+              "facing_price": 45046,
+              "folds": 9212,
+              "own_all_ins": 4072,
+              "raises": 16255,
+              "size_pot_ratio_sum": 23546.27604166667
+            },
+            {
+              "bets": 11975,
+              "calls": 6198,
+              "checks": 29158,
+              "decisions": 49463,
+              "effective_shoves": 74,
+              "facing_price": 8330,
+              "folds": 1783,
+              "own_all_ins": 75,
+              "raises": 349,
+              "size_pot_ratio_sum": 6169.966942048883
+            },
+            {
+              "bets": 12013,
+              "calls": 6114,
+              "checks": 26505,
+              "decisions": 47165,
+              "effective_shoves": 328,
+              "facing_price": 8647,
+              "folds": 2126,
+              "own_all_ins": 301,
+              "raises": 407,
+              "size_pot_ratio_sum": 5319.519925888231
+            },
+            {
+              "bets": 11974,
+              "calls": 5496,
+              "checks": 22310,
+              "decisions": 43222,
+              "effective_shoves": 918,
+              "facing_price": 8938,
+              "folds": 2933,
+              "own_all_ins": 948,
+              "raises": 509,
+              "size_pot_ratio_sum": 5068.351299144811
+            }
+          ],
+          "vpip_hands": 37504,
+          "wins": 5060
+        },
+        {
+          "draws": 69,
+          "first_bb_wins": 2468,
+          "first_button_wins": 2403,
+          "hands": 69885,
+          "pfr_hands": 9978,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 34666,
+              "checks": 14019,
+              "decisions": 66436,
+              "effective_shoves": 4568,
+              "facing_price": 50954,
+              "folds": 7772,
+              "own_all_ins": 4739,
+              "raises": 9979,
+              "size_pot_ratio_sum": 16412.598958333332
+            },
+            {
+              "bets": 8062,
+              "calls": 11712,
+              "checks": 31186,
+              "decisions": 51572,
+              "effective_shoves": 66,
+              "facing_price": 12324,
+              "folds": 344,
+              "own_all_ins": 60,
+              "raises": 268,
+              "size_pot_ratio_sum": 4697.817977567606
+            },
+            {
+              "bets": 8340,
+              "calls": 10858,
+              "checks": 28249,
+              "decisions": 49009,
+              "effective_shoves": 361,
+              "facing_price": 12420,
+              "folds": 1255,
+              "own_all_ins": 360,
+              "raises": 307,
+              "size_pot_ratio_sum": 4654.166920993961
+            },
+            {
+              "bets": 8546,
+              "calls": 8574,
+              "checks": 24070,
+              "decisions": 45099,
+              "effective_shoves": 1123,
+              "facing_price": 12483,
+              "folds": 3517,
+              "own_all_ins": 1074,
+              "raises": 392,
+              "size_pot_ratio_sum": 4777.569460120641
+            }
+          ],
+          "vpip_hands": 41569,
+          "wins": 4871
+        }
+      ],
+      "wins_per_duplicate": [
+        508,
+        3924,
+        568
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.1263508334210091,
+            "n": 133066,
+            "sum": 16813.0
+          },
+          "call_facing_price": {
+            "mean": 0.5946490646684071,
+            "n": 73931,
+            "sum": 43963.0
+          },
+          "fold_facing_price": {
+            "mean": 0.21709431767458848,
+            "n": 73931,
+            "sum": 16050.0
+          },
+          "mean_size_pot": {
+            "mean": 0.8129656063174941,
+            "n": 30964,
+            "sum": 25172.66703401489
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.04611245547322381,
+            "n": 133066,
+            "sum": 6136.0
+          },
+          "pfr": {
+            "mean": 0.19214305541351956,
+            "n": 68449,
+            "sum": 13152.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.464631441617743,
+            "n": 38325,
+            "sum": 17807.0
+          },
+          "raises_per_decision": {
+            "mean": 0.10634572317496581,
+            "n": 133066,
+            "sum": 14151.0
+          },
+          "vpip": {
+            "mean": 0.5718271998129995,
+            "n": 68449,
+            "sum": 39141.0
+          },
+          "win_rate": {
+            "mean": 0.4599,
+            "n": 10000,
+            "sum": 4599.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.14191129767197813,
+            "n": 144844,
+            "sum": 20555.0
+          },
+          "call_facing_price": {
+            "mean": 0.292842447876685,
+            "n": 65134,
+            "sum": 19074.0
+          },
+          "fold_facing_price": {
+            "mean": 0.4586237602481039,
+            "n": 65134,
+            "sum": 29872.0
+          },
+          "mean_size_pot": {
+            "mean": 1.0060580265063006,
+            "n": 39794,
+            "sum": 40035.07310679173
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.04008450470851399,
+            "n": 144844,
+            "sum": 5806.0
+          },
+          "pfr": {
+            "mean": 0.26700170930181594,
+            "n": 68449,
+            "sum": 18276.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.5607632553047286,
+            "n": 38362,
+            "sum": 21512.0
+          },
+          "raises_per_decision": {
+            "mean": 0.13282566071083374,
+            "n": 144844,
+            "sum": 19239.0
+          },
+          "vpip": {
+            "mean": 0.38186094756680156,
+            "n": 68449,
+            "sum": 26138.0
+          },
+          "win_rate": {
+            "mean": 0.5332,
+            "n": 10000,
+            "sum": 5332.0
+          }
+        }
+      ],
+      "players": [
+        "novice",
+        "tight"
+      ],
+      "stats": [
+        {
+          "draws": 69,
+          "first_bb_wins": 2300,
+          "first_button_wins": 2299,
+          "hands": 68449,
+          "pfr_hands": 13152,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 28740,
+              "checks": 1577,
+              "decisions": 54229,
+              "effective_shoves": 4802,
+              "facing_price": 52419,
+              "folds": 10755,
+              "own_all_ins": 4537,
+              "raises": 13157,
+              "size_pot_ratio_sum": 17573.303605769244
+            },
+            {
+              "bets": 6422,
+              "calls": 6169,
+              "checks": 16446,
+              "decisions": 31063,
+              "effective_shoves": 81,
+              "facing_price": 8195,
+              "folds": 1644,
+              "own_all_ins": 94,
+              "raises": 382,
+              "size_pot_ratio_sum": 3125.0227086909053
+            },
+            {
+              "bets": 5592,
+              "calls": 5112,
+              "checks": 13588,
+              "decisions": 26280,
+              "effective_shoves": 233,
+              "facing_price": 7100,
+              "folds": 1669,
+              "own_all_ins": 474,
+              "raises": 319,
+              "size_pot_ratio_sum": 2441.0364269316
+            },
+            {
+              "bets": 4799,
+              "calls": 3942,
+              "checks": 10478,
+              "decisions": 21494,
+              "effective_shoves": 585,
+              "facing_price": 6217,
+              "folds": 1982,
+              "own_all_ins": 1031,
+              "raises": 293,
+              "size_pot_ratio_sum": 2033.304292623134
+            }
+          ],
+          "vpip_hands": 39141,
+          "wins": 4599
+        },
+        {
+          "draws": 69,
+          "first_bb_wins": 2669,
+          "first_button_wins": 2663,
+          "hands": 68449,
+          "pfr_hands": 18276,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 8215,
+              "checks": 12272,
+              "decisions": 62650,
+              "effective_shoves": 5895,
+              "facing_price": 47327,
+              "folds": 23881,
+              "own_all_ins": 3796,
+              "raises": 18282,
+              "size_pot_ratio_sum": 27001.920833333
+            },
+            {
+              "bets": 7857,
+              "calls": 4246,
+              "checks": 17747,
+              "decisions": 32408,
+              "effective_shoves": 94,
+              "facing_price": 6804,
+              "folds": 2220,
+              "own_all_ins": 74,
+              "raises": 338,
+              "size_pot_ratio_sum": 5017.675829464928
+            },
+            {
+              "bets": 6757,
+              "calls": 3737,
+              "checks": 14696,
+              "decisions": 27364,
+              "effective_shoves": 847,
+              "facing_price": 5911,
+              "folds": 1831,
+              "own_all_ins": 624,
+              "raises": 343,
+              "size_pot_ratio_sum": 4324.1068727824495
+            },
+            {
+              "bets": 5941,
+              "calls": 2876,
+              "checks": 11389,
+              "decisions": 22422,
+              "effective_shoves": 1620,
+              "facing_price": 5092,
+              "folds": 1940,
+              "own_all_ins": 1312,
+              "raises": 276,
+              "size_pot_ratio_sum": 3691.3695712113495
+            }
+          ],
+          "vpip_hands": 26138,
+          "wins": 5332
+        }
+      ],
+      "wins_per_duplicate": [
+        941,
+        3519,
+        540
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.12039596589068198,
+            "n": 145063,
+            "sum": 17465.0
+          },
+          "call_facing_price": {
+            "mean": 0.6230385206543626,
+            "n": 83929,
+            "sum": 52291.0
+          },
+          "fold_facing_price": {
+            "mean": 0.21689761584196166,
+            "n": 83929,
+            "sum": 18204.0
+          },
+          "mean_size_pot": {
+            "mean": 0.7785890784184578,
+            "n": 31150,
+            "sum": 24253.04979273496
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.05161895176578452,
+            "n": 145063,
+            "sum": 7488.0
+          },
+          "pfr": {
+            "mean": 0.19724821482290728,
+            "n": 63159,
+            "sum": 12458.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.4127994342791479,
+            "n": 45252,
+            "sum": 18680.0
+          },
+          "raises_per_decision": {
+            "mean": 0.09433832197045422,
+            "n": 145063,
+            "sum": 13685.0
+          },
+          "vpip": {
+            "mean": 0.6534777308063776,
+            "n": 63159,
+            "sum": 41273.0
+          },
+          "win_rate": {
+            "mean": 0.4436,
+            "n": 10000,
+            "sum": 4436.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.18530749883298844,
+            "n": 143529,
+            "sum": 26597.0
+          },
+          "call_facing_price": {
+            "mean": 0.33319000525536285,
+            "n": 62793,
+            "sum": 20922.0
+          },
+          "fold_facing_price": {
+            "mean": 0.3119455990317392,
+            "n": 62793,
+            "sum": 19588.0
+          },
+          "mean_size_pot": {
+            "mean": 0.9884258360862546,
+            "n": 52551,
+            "sum": 51942.76611216876
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.051578426659420744,
+            "n": 143529,
+            "sum": 7403.0
+          },
+          "pfr": {
+            "mean": 0.391931474532529,
+            "n": 63159,
+            "sum": 24754.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.613711155774455,
+            "n": 45277,
+            "sum": 27787.0
+          },
+          "raises_per_decision": {
+            "mean": 0.18082756794794083,
+            "n": 143529,
+            "sum": 25954.0
+          },
+          "vpip": {
+            "mean": 0.5254199718171598,
+            "n": 63159,
+            "sum": 33185.0
+          },
+          "win_rate": {
+            "mean": 0.5501,
+            "n": 10000,
+            "sum": 5501.0
+          }
+        }
+      ],
+      "players": [
+        "novice",
+        "alex"
+      ],
+      "stats": [
+        {
+          "draws": 63,
+          "first_bb_wins": 2210,
+          "first_button_wins": 2226,
+          "hands": 63159,
+          "pfr_hands": 12458,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 32230,
+              "checks": 1467,
+              "decisions": 57860,
+              "effective_shoves": 4722,
+              "facing_price": 56142,
+              "folds": 11693,
+              "own_all_ins": 5145,
+              "raises": 12470,
+              "size_pot_ratio_sum": 16722.71167200855
+            },
+            {
+              "bets": 6418,
+              "calls": 8753,
+              "checks": 16950,
+              "decisions": 34884,
+              "effective_shoves": 93,
+              "facing_price": 11516,
+              "folds": 2240,
+              "own_all_ins": 123,
+              "raises": 523,
+              "size_pot_ratio_sum": 2992.4487133612442
+            },
+            {
+              "bets": 5853,
+              "calls": 6660,
+              "checks": 14048,
+              "decisions": 29097,
+              "effective_shoves": 300,
+              "facing_price": 9196,
+              "folds": 2143,
+              "own_all_ins": 735,
+              "raises": 393,
+              "size_pot_ratio_sum": 2435.041589877908
+            },
+            {
+              "bets": 5194,
+              "calls": 4648,
+              "checks": 10953,
+              "decisions": 23222,
+              "effective_shoves": 791,
+              "facing_price": 7075,
+              "folds": 2128,
+              "own_all_ins": 1485,
+              "raises": 299,
+              "size_pot_ratio_sum": 2102.8478174872594
+            }
+          ],
+          "vpip_hands": 41273,
+          "wins": 4436
+        },
+        {
+          "draws": 63,
+          "first_bb_wins": 2743,
+          "first_button_wins": 2758,
+          "hands": 63159,
+          "pfr_hands": 24754,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 8754,
+              "checks": 10270,
+              "decisions": 58054,
+              "effective_shoves": 7702,
+              "facing_price": 44113,
+              "folds": 14266,
+              "own_all_ins": 4876,
+              "raises": 24764,
+              "size_pot_ratio_sum": 35316.05624999949
+            },
+            {
+              "bets": 11076,
+              "calls": 4793,
+              "checks": 15601,
+              "decisions": 33618,
+              "effective_shoves": 120,
+              "facing_price": 6941,
+              "folds": 1708,
+              "own_all_ins": 86,
+              "raises": 440,
+              "size_pot_ratio_sum": 6987.472368341468
+            },
+            {
+              "bets": 8757,
+              "calls": 4183,
+              "checks": 13644,
+              "decisions": 28647,
+              "effective_shoves": 1217,
+              "facing_price": 6246,
+              "folds": 1624,
+              "own_all_ins": 795,
+              "raises": 439,
+              "size_pot_ratio_sum": 5503.75109319619
+            },
+            {
+              "bets": 6764,
+              "calls": 3192,
+              "checks": 10953,
+              "decisions": 23210,
+              "effective_shoves": 2156,
+              "facing_price": 5493,
+              "folds": 1990,
+              "own_all_ins": 1646,
+              "raises": 311,
+              "size_pot_ratio_sum": 4135.486400631611
+            }
+          ],
+          "vpip_hands": 33185,
+          "wins": 5501
+        }
+      ],
+      "wins_per_duplicate": [
+        967,
+        3630,
+        403
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.10136450692584616,
+            "n": 125833,
+            "sum": 12755.0
+          },
+          "call_facing_price": {
+            "mean": 0.6393633018325855,
+            "n": 81797,
+            "sum": 52298.0
+          },
+          "fold_facing_price": {
+            "mean": 0.2233822756335807,
+            "n": 81797,
+            "sum": 18272.0
+          },
+          "mean_size_pot": {
+            "mean": 0.7697255176324317,
+            "n": 24107,
+            "sum": 18555.77305356503
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.07188893215611167,
+            "n": 125833,
+            "sum": 9046.0
+          },
+          "pfr": {
+            "mean": 0.20097885053856435,
+            "n": 50876,
+            "sum": 10225.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.33574715427464275,
+            "n": 41290,
+            "sum": 13863.0
+          },
+          "raises_per_decision": {
+            "mean": 0.09021480851604904,
+            "n": 125833,
+            "sum": 11352.0
+          },
+          "vpip": {
+            "mean": 0.7283984589983489,
+            "n": 50876,
+            "sum": 37058.0
+          },
+          "win_rate": {
+            "mean": 0.4721,
+            "n": 10000,
+            "sum": 4721.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.24636936936936937,
+            "n": 111000,
+            "sum": 27347.0
+          },
+          "call_facing_price": {
+            "mean": 0.30362313012707093,
+            "n": 49736,
+            "sum": 15101.0
+          },
+          "fold_facing_price": {
+            "mean": 0.21334646935821136,
+            "n": 49736,
+            "sum": 10611.0
+          },
+          "mean_size_pot": {
+            "mean": 1.1297100161726583,
+            "n": 56631,
+            "sum": 63976.60792587382
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.0868018018018018,
+            "n": 111000,
+            "sum": 9635.0
+          },
+          "pfr": {
+            "mean": 0.5516943155908484,
+            "n": 50876,
+            "sum": 28068.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.692429022082019,
+            "n": 41210,
+            "sum": 28535.0
+          },
+          "raises_per_decision": {
+            "mean": 0.26381981981981983,
+            "n": 111000,
+            "sum": 29284.0
+          },
+          "vpip": {
+            "mean": 0.6680949760201274,
+            "n": 50876,
+            "sum": 33990.0
+          },
+          "win_rate": {
+            "mean": 0.5231,
+            "n": 10000,
+            "sum": 5231.0
+          }
+        }
+      ],
+      "players": [
+        "novice",
+        "aggressor"
+      ],
+      "stats": [
+        {
+          "draws": 48,
+          "first_bb_wins": 2348,
+          "first_button_wins": 2373,
+          "hands": 50876,
+          "pfr_hands": 10225,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 31884,
+              "checks": 719,
+              "decisions": 54106,
+              "effective_shoves": 4065,
+              "facing_price": 53262,
+              "folds": 11259,
+              "own_all_ins": 4528,
+              "raises": 10244,
+              "size_pot_ratio_sum": 13383.629656312665
+            },
+            {
+              "bets": 4912,
+              "calls": 10386,
+              "checks": 13154,
+              "decisions": 32517,
+              "effective_shoves": 215,
+              "facing_price": 14451,
+              "folds": 3405,
+              "own_all_ins": 372,
+              "raises": 660,
+              "size_pot_ratio_sum": 2205.499620978862
+            },
+            {
+              "bets": 4376,
+              "calls": 6774,
+              "checks": 10209,
+              "decisions": 23825,
+              "effective_shoves": 528,
+              "facing_price": 9240,
+              "folds": 2160,
+              "own_all_ins": 2103,
+              "raises": 306,
+              "size_pot_ratio_sum": 1704.996865921548
+            },
+            {
+              "bets": 3467,
+              "calls": 3254,
+              "checks": 7074,
+              "decisions": 15385,
+              "effective_shoves": 1035,
+              "facing_price": 4844,
+              "folds": 1448,
+              "own_all_ins": 2043,
+              "raises": 142,
+              "size_pot_ratio_sum": 1261.6469103519553
+            }
+          ],
+          "vpip_hands": 37058,
+          "wins": 4721
+        },
+        {
+          "draws": 48,
+          "first_bb_wins": 2610,
+          "first_button_wins": 2621,
+          "hands": 50876,
+          "pfr_hands": 28068,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 6136,
+              "checks": 5849,
+              "decisions": 46982,
+              "effective_shoves": 7777,
+              "facing_price": 35873,
+              "folds": 6901,
+              "own_all_ins": 5300,
+              "raises": 28096,
+              "size_pot_ratio_sum": 43421.94391025659
+            },
+            {
+              "bets": 13928,
+              "calls": 3855,
+              "checks": 8061,
+              "decisions": 27561,
+              "effective_shoves": 540,
+              "facing_price": 5572,
+              "folds": 1194,
+              "own_all_ins": 344,
+              "raises": 523,
+              "size_pot_ratio_sum": 11102.83057244061
+            },
+            {
+              "bets": 8775,
+              "calls": 3030,
+              "checks": 8188,
+              "decisions": 21645,
+              "effective_shoves": 3476,
+              "facing_price": 4682,
+              "folds": 1187,
+              "own_all_ins": 2116,
+              "raises": 465,
+              "size_pot_ratio_sum": 6276.254955834776
+            },
+            {
+              "bets": 4644,
+              "calls": 2080,
+              "checks": 6559,
+              "decisions": 14812,
+              "effective_shoves": 2455,
+              "facing_price": 3609,
+              "folds": 1329,
+              "own_all_ins": 1875,
+              "raises": 200,
+              "size_pot_ratio_sum": 3175.578487341843
+            }
+          ],
+          "vpip_hands": 33990,
+          "wins": 5231
+        }
+      ],
+      "wins_per_duplicate": [
+        821,
+        3637,
+        542
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.10024056061081477,
+            "n": 143415,
+            "sum": 14376.0
+          },
+          "call_facing_price": {
+            "mean": 0.7370188851859113,
+            "n": 76515,
+            "sum": 56393.0
+          },
+          "fold_facing_price": {
+            "mean": 0.1506371299745148,
+            "n": 76515,
+            "sum": 11526.0
+          },
+          "mean_size_pot": {
+            "mean": 0.8710996127102387,
+            "n": 23075,
+            "sum": 20100.62356328876
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.04855837952794338,
+            "n": 143415,
+            "sum": 6964.0
+          },
+          "pfr": {
+            "mean": 0.12416076378195257,
+            "n": 64940,
+            "sum": 8063.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.36974086116858806,
+            "n": 40596,
+            "sum": 15010.0
+          },
+          "raises_per_decision": {
+            "mean": 0.06065613778196144,
+            "n": 143415,
+            "sum": 8699.0
+          },
+          "vpip": {
+            "mean": 0.6084847551586079,
+            "n": 64940,
+            "sum": 39515.0
+          },
+          "win_rate": {
+            "mean": 0.435,
+            "n": 10000,
+            "sum": 4350.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.16935660702064465,
+            "n": 150499,
+            "sum": 25488.0
+          },
+          "call_facing_price": {
+            "mean": 0.2516707387180224,
+            "n": 55664,
+            "sum": 14009.0
+          },
+          "fold_facing_price": {
+            "mean": 0.47616053463638974,
+            "n": 55664,
+            "sum": 26505.0
+          },
+          "mean_size_pot": {
+            "mean": 0.9549448085750633,
+            "n": 44330,
+            "sum": 42332.703364132554
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.03844543817566894,
+            "n": 150499,
+            "sum": 5786.0
+          },
+          "pfr": {
+            "mean": 0.2787188173698799,
+            "n": 64940,
+            "sum": 18100.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.6474393797224555,
+            "n": 40498,
+            "sum": 26220.0
+          },
+          "raises_per_decision": {
+            "mean": 0.12519684516176188,
+            "n": 150499,
+            "sum": 18842.0
+          },
+          "vpip": {
+            "mean": 0.3608715737603942,
+            "n": 64940,
+            "sum": 23435.0
+          },
+          "win_rate": {
+            "mean": 0.5584,
+            "n": 10000,
+            "sum": 5584.0
+          }
+        }
+      ],
+      "players": [
+        "station",
+        "tight"
+      ],
+      "stats": [
+        {
+          "draws": 66,
+          "first_bb_wins": 2195,
+          "first_button_wins": 2155,
+          "hands": 64940,
+          "pfr_hands": 8063,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 35286,
+              "checks": 1582,
+              "decisions": 51980,
+              "effective_shoves": 3753,
+              "facing_price": 50295,
+              "folds": 7047,
+              "own_all_ins": 4792,
+              "raises": 8065,
+              "size_pot_ratio_sum": 12103.720619658085
+            },
+            {
+              "bets": 5069,
+              "calls": 8712,
+              "checks": 19909,
+              "decisions": 34452,
+              "effective_shoves": 74,
+              "facing_price": 9474,
+              "folds": 544,
+              "own_all_ins": 93,
+              "raises": 218,
+              "size_pot_ratio_sum": 2886.7861311315814
+            },
+            {
+              "bets": 4787,
+              "calls": 7106,
+              "checks": 17371,
+              "decisions": 31078,
+              "effective_shoves": 317,
+              "facing_price": 8920,
+              "folds": 1627,
+              "own_all_ins": 675,
+              "raises": 187,
+              "size_pot_ratio_sum": 2646.010525769185
+            },
+            {
+              "bets": 4520,
+              "calls": 5289,
+              "checks": 13559,
+              "decisions": 25905,
+              "effective_shoves": 905,
+              "facing_price": 7826,
+              "folds": 2308,
+              "own_all_ins": 1404,
+              "raises": 229,
+              "size_pot_ratio_sum": 2464.106286729908
+            }
+          ],
+          "vpip_hands": 39515,
+          "wins": 4350
+        },
+        {
+          "draws": 66,
+          "first_bb_wins": 2810,
+          "first_button_wins": 2774,
+          "hands": 64940,
+          "pfr_hands": 18100,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 5609,
+              "checks": 14990,
+              "decisions": 59336,
+              "effective_shoves": 5814,
+              "facing_price": 40654,
+              "folds": 20627,
+              "own_all_ins": 3218,
+              "raises": 18110,
+              "size_pot_ratio_sum": 26463.281249999793
+            },
+            {
+              "bets": 9216,
+              "calls": 2971,
+              "checks": 19703,
+              "decisions": 34206,
+              "effective_shoves": 112,
+              "facing_price": 5287,
+              "folds": 2058,
+              "own_all_ins": 85,
+              "raises": 258,
+              "size_pot_ratio_sum": 5795.525550735464
+            },
+            {
+              "bets": 8656,
+              "calls": 2869,
+              "checks": 17320,
+              "decisions": 30950,
+              "effective_shoves": 1179,
+              "facing_price": 4974,
+              "folds": 1841,
+              "own_all_ins": 770,
+              "raises": 264,
+              "size_pot_ratio_sum": 5430.6990905071625
+            },
+            {
+              "bets": 7616,
+              "calls": 2560,
+              "checks": 13642,
+              "decisions": 26007,
+              "effective_shoves": 2047,
+              "facing_price": 4749,
+              "folds": 1979,
+              "own_all_ins": 1713,
+              "raises": 210,
+              "size_pot_ratio_sum": 4643.197472890134
+            }
+          ],
+          "vpip_hands": 23435,
+          "wins": 5584
+        }
+      ],
+      "wins_per_duplicate": [
+        1122,
+        3406,
+        472
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.0942261297056165,
+            "n": 153779,
+            "sum": 14490.0
+          },
+          "call_facing_price": {
+            "mean": 0.7671002937473772,
+            "n": 85788,
+            "sum": 65808.0
+          },
+          "fold_facing_price": {
+            "mean": 0.13890054553084347,
+            "n": 85788,
+            "sum": 11916.0
+          },
+          "mean_size_pot": {
+            "mean": 0.8403790414076705,
+            "n": 22671,
+            "sum": 19052.2332477533
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.05472138588493877,
+            "n": 153779,
+            "sum": 8415.0
+          },
+          "pfr": {
+            "mean": 0.12674151918666346,
+            "n": 58426,
+            "sum": 7405.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.3202526598535244,
+            "n": 47653,
+            "sum": 15261.0
+          },
+          "raises_per_decision": {
+            "mean": 0.05319972167851267,
+            "n": 153779,
+            "sum": 8181.0
+          },
+          "vpip": {
+            "mean": 0.7085201793721974,
+            "n": 58426,
+            "sum": 41396.0
+          },
+          "win_rate": {
+            "mean": 0.4273,
+            "n": 10000,
+            "sum": 4273.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.21999208612479362,
+            "n": 146578,
+            "sum": 32246.0
+          },
+          "call_facing_price": {
+            "mean": 0.28865366545858984,
+            "n": 52149,
+            "sum": 15053.0
+          },
+          "fold_facing_price": {
+            "mean": 0.3216936086981534,
+            "n": 52149,
+            "sum": 16776.0
+          },
+          "mean_size_pot": {
+            "mean": 0.9377190338604936,
+            "n": 56967,
+            "sum": 53419.04020193074
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.050983094325205695,
+            "n": 146578,
+            "sum": 7473.0
+          },
+          "pfr": {
+            "mean": 0.4071475028240852,
+            "n": 58426,
+            "sum": 23788.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.698065548234997,
+            "n": 47507,
+            "sum": 33163.0
+          },
+          "raises_per_decision": {
+            "mean": 0.16865423187654355,
+            "n": 146578,
+            "sum": 24721.0
+          },
+          "vpip": {
+            "mean": 0.5002396193475508,
+            "n": 58426,
+            "sum": 29227.0
+          },
+          "win_rate": {
+            "mean": 0.5685,
+            "n": 10000,
+            "sum": 5685.0
+          }
+        }
+      ],
+      "players": [
+        "station",
+        "alex"
+      ],
+      "stats": [
+        {
+          "draws": 42,
+          "first_bb_wins": 2172,
+          "first_button_wins": 2101,
+          "hands": 58426,
+          "pfr_hands": 7405,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 38645,
+              "checks": 1423,
+              "decisions": 54165,
+              "effective_shoves": 3494,
+              "facing_price": 52625,
+              "folds": 6687,
+              "own_all_ins": 5334,
+              "raises": 7410,
+              "size_pot_ratio_sum": 11165.95272435898
+            },
+            {
+              "bets": 4906,
+              "calls": 12075,
+              "checks": 20006,
+              "decisions": 37932,
+              "effective_shoves": 104,
+              "facing_price": 13020,
+              "folds": 656,
+              "own_all_ins": 141,
+              "raises": 289,
+              "size_pot_ratio_sum": 2752.207801849697
+            },
+            {
+              "bets": 4894,
+              "calls": 9069,
+              "checks": 17819,
+              "decisions": 34025,
+              "effective_shoves": 407,
+              "facing_price": 11312,
+              "folds": 2003,
+              "own_all_ins": 962,
+              "raises": 240,
+              "size_pot_ratio_sum": 2661.975350782504
+            },
+            {
+              "bets": 4690,
+              "calls": 6019,
+              "checks": 14136,
+              "decisions": 27657,
+              "effective_shoves": 1171,
+              "facing_price": 8831,
+              "folds": 2570,
+              "own_all_ins": 1978,
+              "raises": 242,
+              "size_pot_ratio_sum": 2472.097370762116
+            }
+          ],
+          "vpip_hands": 41396,
+          "wins": 4273
+        },
+        {
+          "draws": 42,
+          "first_bb_wins": 2875,
+          "first_button_wins": 2810,
+          "hands": 58426,
+          "pfr_hands": 23788,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 5734,
+              "checks": 12246,
+              "decisions": 53535,
+              "effective_shoves": 7390,
+              "facing_price": 36888,
+              "folds": 11751,
+              "own_all_ins": 4033,
+              "raises": 23804,
+              "size_pot_ratio_sum": 33676.29999999946
+            },
+            {
+              "bets": 12698,
+              "calls": 3300,
+              "checks": 16800,
+              "decisions": 34693,
+              "effective_shoves": 153,
+              "facing_price": 5195,
+              "folds": 1573,
+              "own_all_ins": 107,
+              "raises": 322,
+              "size_pot_ratio_sum": 7883.0306356571655
+            },
+            {
+              "bets": 10967,
+              "calls": 3184,
+              "checks": 15804,
+              "decisions": 31905,
+              "effective_shoves": 1664,
+              "facing_price": 5134,
+              "folds": 1605,
+              "own_all_ins": 1057,
+              "raises": 345,
+              "size_pot_ratio_sum": 6745.14861471091
+            },
+            {
+              "bets": 8581,
+              "calls": 2835,
+              "checks": 12932,
+              "decisions": 26445,
+              "effective_shoves": 2751,
+              "facing_price": 4932,
+              "folds": 1847,
+              "own_all_ins": 2276,
+              "raises": 250,
+              "size_pot_ratio_sum": 5114.5609515631995
+            }
+          ],
+          "vpip_hands": 29227,
+          "wins": 5685
+        }
+      ],
+      "wins_per_duplicate": [
+        1088,
+        3551,
+        361
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.07914116221617283,
+            "n": 127102,
+            "sum": 10059.0
+          },
+          "call_facing_price": {
+            "mean": 0.7853190472597399,
+            "n": 79518,
+            "sum": 62447.0
+          },
+          "fold_facing_price": {
+            "mean": 0.1351392137629216,
+            "n": 79518,
+            "sum": 10746.0
+          },
+          "mean_size_pot": {
+            "mean": 0.8322981519062631,
+            "n": 16441,
+            "sum": 13683.813915490871
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.07856682034901102,
+            "n": 127102,
+            "sum": 9986.0
+          },
+          "pfr": {
+            "mean": 0.13177072624677313,
+            "n": 43773,
+            "sum": 5768.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.24744708503527665,
+            "n": 43088,
+            "sum": 10662.0
+          },
+          "raises_per_decision": {
+            "mean": 0.05021164104420072,
+            "n": 127102,
+            "sum": 6382.0
+          },
+          "vpip": {
+            "mean": 0.8046741141799739,
+            "n": 43773,
+            "sum": 35223.0
+          },
+          "win_rate": {
+            "mean": 0.4581,
+            "n": 10000,
+            "sum": 4581.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.29798250642602214,
+            "n": 108154,
+            "sum": 32228.0
+          },
+          "call_facing_price": {
+            "mean": 0.2642823966558291,
+            "n": 38754,
+            "sum": 10242.0
+          },
+          "fold_facing_price": {
+            "mean": 0.21682923053104194,
+            "n": 38754,
+            "sum": 8403.0
+          },
+          "mean_size_pot": {
+            "mean": 1.0691477365298911,
+            "n": 58156,
+            "sum": 62177.35576563235
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.08954823677348965,
+            "n": 108154,
+            "sum": 9685.0
+          },
+          "pfr": {
+            "mean": 0.5730930025358097,
+            "n": 43773,
+            "sum": 25086.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.7700862671951504,
+            "n": 42890,
+            "sum": 33029.0
+          },
+          "raises_per_decision": {
+            "mean": 0.23973223366680843,
+            "n": 108154,
+            "sum": 25928.0
+          },
+          "vpip": {
+            "mean": 0.6540104630708428,
+            "n": 43773,
+            "sum": 28628.0
+          },
+          "win_rate": {
+            "mean": 0.5393,
+            "n": 10000,
+            "sum": 5393.0
+          }
+        }
+      ],
+      "players": [
+        "station",
+        "aggressor"
+      ],
+      "stats": [
+        {
+          "draws": 26,
+          "first_bb_wins": 2302,
+          "first_button_wins": 2279,
+          "hands": 43773,
+          "pfr_hands": 5768,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 35737,
+              "checks": 646,
+              "decisions": 47192,
+              "effective_shoves": 2806,
+              "facing_price": 46489,
+              "folds": 5030,
+              "own_all_ins": 4614,
+              "raises": 5779,
+              "size_pot_ratio_sum": 8542.774786946777
+            },
+            {
+              "bets": 3484,
+              "calls": 13925,
+              "checks": 15044,
+              "decisions": 34580,
+              "effective_shoves": 154,
+              "facing_price": 16052,
+              "folds": 1792,
+              "own_all_ins": 352,
+              "raises": 335,
+              "size_pot_ratio_sum": 1936.9128333607127
+            },
+            {
+              "bets": 3591,
+              "calls": 8760,
+              "checks": 12870,
+              "decisions": 27593,
+              "effective_shoves": 801,
+              "facing_price": 11132,
+              "folds": 2218,
+              "own_all_ins": 2592,
+              "raises": 154,
+              "size_pot_ratio_sum": 1815.350553472283
+            },
+            {
+              "bets": 2984,
+              "calls": 4025,
+              "checks": 8908,
+              "decisions": 17737,
+              "effective_shoves": 1288,
+              "facing_price": 5845,
+              "folds": 1706,
+              "own_all_ins": 2428,
+              "raises": 114,
+              "size_pot_ratio_sum": 1388.775741711099
+            }
+          ],
+          "vpip_hands": 35223,
+          "wins": 4581
+        },
+        {
+          "draws": 26,
+          "first_bb_wins": 2709,
+          "first_button_wins": 2684,
+          "hands": 43773,
+          "pfr_hands": 25086,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 3787,
+              "checks": 6396,
+              "decisions": 40307,
+              "effective_shoves": 6790,
+              "facing_price": 28092,
+              "folds": 4997,
+              "own_all_ins": 3842,
+              "raises": 25127,
+              "size_pot_ratio_sum": 38556.714743589626
+            },
+            {
+              "bets": 15680,
+              "calls": 2338,
+              "checks": 8090,
+              "decisions": 27589,
+              "effective_shoves": 577,
+              "facing_price": 3819,
+              "folds": 1109,
+              "own_all_ins": 336,
+              "raises": 372,
+              "size_pot_ratio_sum": 12278.936422722847
+            },
+            {
+              "bets": 10811,
+              "calls": 2332,
+              "checks": 9351,
+              "decisions": 23907,
+              "effective_shoves": 4420,
+              "facing_price": 3745,
+              "folds": 1092,
+              "own_all_ins": 2880,
+              "raises": 321,
+              "size_pot_ratio_sum": 7558.185848855995
+            },
+            {
+              "bets": 5737,
+              "calls": 1785,
+              "checks": 7516,
+              "decisions": 16351,
+              "effective_shoves": 2977,
+              "facing_price": 3098,
+              "folds": 1205,
+              "own_all_ins": 2627,
+              "raises": 108,
+              "size_pot_ratio_sum": 3783.5187504638793
+            }
+          ],
+          "vpip_hands": 28628,
+          "wins": 5393
+        }
+      ],
+      "wins_per_duplicate": [
+        846,
+        3727,
+        427
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.10218037375087763,
+            "n": 103973,
+            "sum": 10624.0
+          },
+          "call_facing_price": {
+            "mean": 0.3103970414804246,
+            "n": 68683,
+            "sum": 21319.0
+          },
+          "fold_facing_price": {
+            "mean": 0.46129318754276893,
+            "n": 68683,
+            "sum": 31683.0
+          },
+          "mean_size_pot": {
+            "mean": 1.047707499821224,
+            "n": 26699,
+            "sum": 27972.74253772686
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.06324718917411251,
+            "n": 103973,
+            "sum": 6576.0
+          },
+          "pfr": {
+            "mean": 0.23407405146363053,
+            "n": 65522,
+            "sum": 15337.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.4669082821959557,
+            "n": 24281,
+            "sum": 11337.0
+          },
+          "raises_per_decision": {
+            "mean": 0.15460744616390792,
+            "n": 103973,
+            "sum": 16075.0
+          },
+          "vpip": {
+            "mean": 0.4143646408839779,
+            "n": 65522,
+            "sum": 27150.0
+          },
+          "win_rate": {
+            "mean": 0.4818,
+            "n": 10000,
+            "sum": 4818.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.13754497354497355,
+            "n": 94500,
+            "sum": 12998.0
+          },
+          "call_facing_price": {
+            "mean": 0.2991034633563775,
+            "n": 59451,
+            "sum": 17782.0
+          },
+          "fold_facing_price": {
+            "mean": 0.32127298111049435,
+            "n": 59451,
+            "sum": 19100.0
+          },
+          "mean_size_pot": {
+            "mean": 1.0420452678521062,
+            "n": 36030,
+            "sum": 37544.89100071139
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.07001058201058201,
+            "n": 94500,
+            "sum": 6616.0
+          },
+          "pfr": {
+            "mean": 0.34113732792039314,
+            "n": 65522,
+            "sum": 22352.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.5612081364290117,
+            "n": 24335,
+            "sum": 13657.0
+          },
+          "raises_per_decision": {
+            "mean": 0.24372486772486773,
+            "n": 94500,
+            "sum": 23032.0
+          },
+          "vpip": {
+            "mean": 0.4926894783431519,
+            "n": 65522,
+            "sum": 32282.0
+          },
+          "win_rate": {
+            "mean": 0.5081,
+            "n": 10000,
+            "sum": 5081.0
+          }
+        }
+      ],
+      "players": [
+        "tight",
+        "alex"
+      ],
+      "stats": [
+        {
+          "draws": 101,
+          "first_bb_wins": 2434,
+          "first_button_wins": 2384,
+          "hands": 65522,
+          "pfr_hands": 15337,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 12760,
+              "checks": 1525,
+              "decisions": 56945,
+              "effective_shoves": 5037,
+              "facing_price": 55026,
+              "folds": 27298,
+              "own_all_ins": 4202,
+              "raises": 15362,
+              "size_pot_ratio_sum": 21339.310683760592
+            },
+            {
+              "bets": 4448,
+              "calls": 4048,
+              "checks": 9729,
+              "decisions": 20490,
+              "effective_shoves": 107,
+              "facing_price": 6313,
+              "folds": 1927,
+              "own_all_ins": 120,
+              "raises": 338,
+              "size_pot_ratio_sum": 2873.073681119965
+            },
+            {
+              "bets": 3472,
+              "calls": 2770,
+              "checks": 7515,
+              "decisions": 15334,
+              "effective_shoves": 649,
+              "facing_price": 4347,
+              "folds": 1325,
+              "own_all_ins": 844,
+              "raises": 252,
+              "size_pot_ratio_sum": 2217.0173387905256
+            },
+            {
+              "bets": 2704,
+              "calls": 1741,
+              "checks": 5503,
+              "decisions": 11204,
+              "effective_shoves": 1099,
+              "facing_price": 2997,
+              "folds": 1133,
+              "own_all_ins": 1410,
+              "raises": 123,
+              "size_pot_ratio_sum": 1543.3408340557778
+            }
+          ],
+          "vpip_hands": 27150,
+          "wins": 4818
+        },
+        {
+          "draws": 101,
+          "first_bb_wins": 2566,
+          "first_button_wins": 2515,
+          "hands": 65522,
+          "pfr_hands": 22352,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 10568,
+              "checks": 1303,
+              "decisions": 49880,
+              "effective_shoves": 6603,
+              "facing_price": 48114,
+              "folds": 15636,
+              "own_all_ins": 4803,
+              "raises": 22373,
+              "size_pot_ratio_sum": 29502.43806089707
+            },
+            {
+              "bets": 5989,
+              "calls": 3078,
+              "checks": 8230,
+              "decisions": 19005,
+              "effective_shoves": 94,
+              "facing_price": 4786,
+              "folds": 1384,
+              "own_all_ins": 98,
+              "raises": 324,
+              "size_pot_ratio_sum": 3769.754673699541
+            },
+            {
+              "bets": 4124,
+              "calls": 2459,
+              "checks": 6903,
+              "decisions": 14751,
+              "effective_shoves": 652,
+              "facing_price": 3724,
+              "folds": 1042,
+              "own_all_ins": 627,
+              "raises": 223,
+              "size_pot_ratio_sum": 2587.5563268798264
+            },
+            {
+              "bets": 2885,
+              "calls": 1677,
+              "checks": 5152,
+              "decisions": 10864,
+              "effective_shoves": 1112,
+              "facing_price": 2827,
+              "folds": 1038,
+              "own_all_ins": 1088,
+              "raises": 112,
+              "size_pot_ratio_sum": 1685.1419392349476
+            }
+          ],
+          "vpip_hands": 32282,
+          "wins": 5081
+        }
+      ],
+      "wins_per_duplicate": [
+        692,
+        3798,
+        510
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.0857502029180607,
+            "n": 101026,
+            "sum": 8663.0
+          },
+          "call_facing_price": {
+            "mean": 0.343699304352608,
+            "n": 72738,
+            "sum": 25000.0
+          },
+          "fold_facing_price": {
+            "mean": 0.45567653771068767,
+            "n": 72738,
+            "sum": 33145.0
+          },
+          "mean_size_pot": {
+            "mean": 1.0268511994815313,
+            "n": 23479,
+            "sum": 24109.439312626873
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.08109793518500188,
+            "n": 101026,
+            "sum": 8193.0
+          },
+          "pfr": {
+            "mean": 0.23792203418371644,
+            "n": 59385,
+            "sum": 14129.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.38484785758642104,
+            "n": 24155,
+            "sum": 9296.0
+          },
+          "raises_per_decision": {
+            "mean": 0.14665531645319027,
+            "n": 101026,
+            "sum": 14816.0
+          },
+          "vpip": {
+            "mean": 0.4708764839605961,
+            "n": 59385,
+            "sum": 27963.0
+          },
+          "win_rate": {
+            "mean": 0.4842,
+            "n": 10000,
+            "sum": 4842.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.1799027156510474,
+            "n": 81822,
+            "sum": 14720.0
+          },
+          "call_facing_price": {
+            "mean": 0.2586853755533879,
+            "n": 53308,
+            "sum": 13790.0
+          },
+          "fold_facing_price": {
+            "mean": 0.22024836797478803,
+            "n": 53308,
+            "sum": 11741.0
+          },
+          "mean_size_pot": {
+            "mean": 1.2171089750239164,
+            "n": 43286,
+            "sum": 52683.77909288524
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.09711324582630589,
+            "n": 81822,
+            "sum": 7946.0
+          },
+          "pfr": {
+            "mean": 0.4671044876652353,
+            "n": 59385,
+            "sum": 27739.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.6450699533644237,
+            "n": 24016,
+            "sum": 15492.0
+          },
+          "raises_per_decision": {
+            "mean": 0.34912370756031386,
+            "n": 81822,
+            "sum": 28566.0
+          },
+          "vpip": {
+            "mean": 0.5964469142039236,
+            "n": 59385,
+            "sum": 35420.0
+          },
+          "win_rate": {
+            "mean": 0.5121,
+            "n": 10000,
+            "sum": 5121.0
+          }
+        }
+      ],
+      "players": [
+        "tight",
+        "aggressor"
+      ],
+      "stats": [
+        {
+          "draws": 37,
+          "first_bb_wins": 2435,
+          "first_button_wins": 2407,
+          "hands": 59385,
+          "pfr_hands": 14129,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 15679,
+              "checks": 824,
+              "decisions": 58293,
+              "effective_shoves": 4958,
+              "facing_price": 57246,
+              "folds": 27607,
+              "own_all_ins": 4515,
+              "raises": 14183,
+              "size_pot_ratio_sum": 18905.94037904991
+            },
+            {
+              "bets": 3960,
+              "calls": 4982,
+              "checks": 9208,
+              "decisions": 21958,
+              "effective_shoves": 205,
+              "facing_price": 8790,
+              "folds": 3413,
+              "own_all_ins": 368,
+              "raises": 395,
+              "size_pot_ratio_sum": 2567.1979350922747
+            },
+            {
+              "bets": 2879,
+              "calls": 3063,
+              "checks": 5792,
+              "decisions": 13233,
+              "effective_shoves": 995,
+              "facing_price": 4562,
+              "folds": 1319,
+              "own_all_ins": 1815,
+              "raises": 180,
+              "size_pot_ratio_sum": 1716.6673550192536
+            },
+            {
+              "bets": 1824,
+              "calls": 1276,
+              "checks": 3578,
+              "decisions": 7542,
+              "effective_shoves": 979,
+              "facing_price": 2140,
+              "folds": 806,
+              "own_all_ins": 1495,
+              "raises": 58,
+              "size_pot_ratio_sum": 919.6336434654365
+            }
+          ],
+          "vpip_hands": 27963,
+          "wins": 4842
+        },
+        {
+          "draws": 37,
+          "first_bb_wins": 2573,
+          "first_button_wins": 2548,
+          "hands": 59385,
+          "pfr_hands": 27739,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 8179,
+              "checks": 787,
+              "decisions": 45588,
+              "effective_shoves": 7976,
+              "facing_price": 44012,
+              "folds": 8828,
+              "own_all_ins": 5776,
+              "raises": 27794,
+              "size_pot_ratio_sum": 41441.35966880383
+            },
+            {
+              "bets": 8301,
+              "calls": 2607,
+              "checks": 4888,
+              "decisions": 17544,
+              "effective_shoves": 320,
+              "facing_price": 4355,
+              "folds": 1259,
+              "own_all_ins": 198,
+              "raises": 489,
+              "size_pot_ratio_sum": 6743.528797470351
+            },
+            {
+              "bets": 4340,
+              "calls": 1932,
+              "checks": 4290,
+              "decisions": 11689,
+              "effective_shoves": 1739,
+              "facing_price": 3059,
+              "folds": 905,
+              "own_all_ins": 1042,
+              "raises": 222,
+              "size_pot_ratio_sum": 3123.1578849102025
+            },
+            {
+              "bets": 2079,
+              "calls": 1072,
+              "checks": 3040,
+              "decisions": 7001,
+              "effective_shoves": 1119,
+              "facing_price": 1882,
+              "folds": 749,
+              "own_all_ins": 930,
+              "raises": 61,
+              "size_pot_ratio_sum": 1375.7327417008544
+            }
+          ],
+          "vpip_hands": 35420,
+          "wins": 5121
+        }
+      ],
+      "wins_per_duplicate": [
+        909,
+        3340,
+        751
+      ]
+    },
+    {
+      "metrics": [
+        {
+          "bets_per_decision": {
+            "mean": 0.11395337177237402,
+            "n": 99725,
+            "sum": 11364.0
+          },
+          "call_facing_price": {
+            "mean": 0.38801902110879144,
+            "n": 68976,
+            "sum": 26764.0
+          },
+          "fold_facing_price": {
+            "mean": 0.3295929018789144,
+            "n": 68976,
+            "sum": 22734.0
+          },
+          "mean_size_pot": {
+            "mean": 1.0021667681662563,
+            "n": 31095,
+            "sum": 31162.37565612974
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.092223614941088,
+            "n": 99725,
+            "sum": 9197.0
+          },
+          "pfr": {
+            "mean": 0.35565161582603444,
+            "n": 52976,
+            "sum": 18841.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.43256491315312756,
+            "n": 28153,
+            "sum": 12178.0
+          },
+          "raises_per_decision": {
+            "mean": 0.19785409877162197,
+            "n": 99725,
+            "sum": 19731.0
+          },
+          "vpip": {
+            "mean": 0.6292660827544548,
+            "n": 52976,
+            "sum": 33336.0
+          },
+          "win_rate": {
+            "mean": 0.4972,
+            "n": 10000,
+            "sum": 4972.0
+          }
+        },
+        {
+          "bets_per_decision": {
+            "mean": 0.17803316813240158,
+            "n": 88579,
+            "sum": 15770.0
+          },
+          "call_facing_price": {
+            "mean": 0.3099982671980593,
+            "n": 57710,
+            "sum": 17890.0
+          },
+          "fold_facing_price": {
+            "mean": 0.236631433027205,
+            "n": 57710,
+            "sum": 13656.0
+          },
+          "mean_size_pot": {
+            "mean": 1.1965202921894833,
+            "n": 42712,
+            "sum": 51105.77471999721
+          },
+          "own_all_ins_per_decision": {
+            "mean": 0.10345567233768727,
+            "n": 88579,
+            "sum": 9164.0
+          },
+          "pfr": {
+            "mean": 0.4876359106010269,
+            "n": 52976,
+            "sum": 25833.0
+          },
+          "postflop_aggression_frequency": {
+            "mean": 0.6007227708601689,
+            "n": 27948,
+            "sum": 16789.0
+          },
+          "raises_per_decision": {
+            "mean": 0.30415787037559694,
+            "n": 88579,
+            "sum": 26942.0
+          },
+          "vpip": {
+            "mean": 0.6708509513742071,
+            "n": 52976,
+            "sum": 35539.0
+          },
+          "win_rate": {
+            "mean": 0.498,
+            "n": 10000,
+            "sum": 4980.0
+          }
+        }
+      ],
+      "players": [
+        "alex",
+        "aggressor"
+      ],
+      "stats": [
+        {
+          "draws": 48,
+          "first_bb_wins": 2496,
+          "first_button_wins": 2476,
+          "hands": 52976,
+          "pfr_hands": 18841,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 16234,
+              "checks": 652,
+              "decisions": 53092,
+              "effective_shoves": 6054,
+              "facing_price": 52187,
+              "folds": 17289,
+              "own_all_ins": 5246,
+              "raises": 18917,
+              "size_pot_ratio_sum": 24332.536365035376
+            },
+            {
+              "bets": 5492,
+              "calls": 5569,
+              "checks": 8884,
+              "decisions": 23645,
+              "effective_shoves": 265,
+              "facing_price": 9269,
+              "folds": 3166,
+              "own_all_ins": 405,
+              "raises": 534,
+              "size_pot_ratio_sum": 3564.1528025952066
+            },
+            {
+              "bets": 3720,
+              "calls": 3503,
+              "checks": 5830,
+              "decisions": 14666,
+              "effective_shoves": 1265,
+              "facing_price": 5116,
+              "folds": 1390,
+              "own_all_ins": 1909,
+              "raises": 223,
+              "size_pot_ratio_sum": 2175.29100922351
+            },
+            {
+              "bets": 2152,
+              "calls": 1458,
+              "checks": 3766,
+              "decisions": 8322,
+              "effective_shoves": 1203,
+              "facing_price": 2404,
+              "folds": 889,
+              "own_all_ins": 1637,
+              "raises": 57,
+              "size_pot_ratio_sum": 1090.3954792756492
+            }
+          ],
+          "vpip_hands": 33336,
+          "wins": 4972
+        },
+        {
+          "draws": 48,
+          "first_bb_wins": 2501,
+          "first_button_wins": 2479,
+          "hands": 52976,
+          "pfr_hands": 25833,
+          "streets": [
+            {
+              "bets": 0,
+              "calls": 10422,
+              "checks": 717,
+              "decisions": 47027,
+              "effective_shoves": 7518,
+              "facing_price": 45532,
+              "folds": 9965,
+              "own_all_ins": 5869,
+              "raises": 25923,
+              "size_pot_ratio_sum": 39046.6262286323
+            },
+            {
+              "bets": 8612,
+              "calls": 3614,
+              "checks": 5615,
+              "decisions": 20253,
+              "effective_shoves": 396,
+              "facing_price": 6026,
+              "folds": 1755,
+              "own_all_ins": 290,
+              "raises": 657,
+              "size_pot_ratio_sum": 7116.445594345205
+            },
+            {
+              "bets": 4814,
+              "calls": 2548,
+              "checks": 4655,
+              "decisions": 13412,
+              "effective_shoves": 1993,
+              "facing_price": 3943,
+              "folds": 1093,
+              "own_all_ins": 1630,
+              "raises": 302,
+              "size_pot_ratio_sum": 3449.303647041102
+            },
+            {
+              "bets": 2344,
+              "calls": 1306,
+              "checks": 3334,
+              "decisions": 7887,
+              "effective_shoves": 1379,
+              "facing_price": 2209,
+              "folds": 843,
+              "own_all_ins": 1375,
+              "raises": 60,
+              "size_pot_ratio_sum": 1493.3992499785993
+            }
+          ],
+          "vpip_hands": 35539,
+          "wins": 4980
+        }
+      ],
+      "wins_per_duplicate": [
+        632,
+        3764,
+        604
+      ]
+    }
+  ],
+  "seed": "20261201",
+  "street_order": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ]
+}

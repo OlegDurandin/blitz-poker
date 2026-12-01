@@ -131,7 +131,13 @@ fn strategy_is_always_legal() {
         play_match_as(who, seed, seat, opponent, |v, final_action| {
             let legal = v.legal.as_ref().unwrap();
             let seed = 0; // the raw policy is re-run with fixed randomness
-            let raw = policy(v, legal, Personality::Standard(who), seed);
+            let raw = policy(
+                v,
+                legal,
+                Personality::Standard(who),
+                seed,
+                aggression_frequency(v),
+            );
             assert!(is_legal(v, raw), "raw {raw:?} illegal for {legal:?}");
             assert!(is_legal(v, final_action));
             decisions += 1;
@@ -558,5 +564,187 @@ fn never_folds_the_nuts_and_folds_air_to_big_bets() {
             fold_air > 0.85,
             "{who:?} continues with air: fold {fold_air:.2}"
         );
+    }
+}
+
+#[test]
+fn same_opening_spots_separate_tightness_calling_and_aggression() {
+    // All five see identical button hands, stacks and random samples.
+    let mut folds = [0; 5];
+    let mut limps = [0; 5];
+    let mut raises = [0; 5];
+    let mut defends_by_call = [0; 5];
+    for seed in 0..500 {
+        let mut game = Match::new(seed);
+        let button = game.hand.button;
+        let open = game.view(button);
+        game.apply(button, PlayerAction::RaiseTo { amount: 60 })
+            .unwrap();
+        let defend = game.view(button.other());
+        for (i, profile) in Opponent::ALL.into_iter().enumerate() {
+            let personality = Personality::Standard(profile);
+            match decide(&open, personality, seed) {
+                PlayerAction::Call => limps[i] += 1,
+                PlayerAction::Fold => folds[i] += 1,
+                PlayerAction::RaiseTo { .. } => raises[i] += 1,
+                PlayerAction::Check => panic!("button cannot check"),
+            }
+            defends_by_call[i] +=
+                usize::from(decide(&defend, personality, seed) == PlayerAction::Call);
+        }
+    }
+    for i in [0, 1, 3, 4] {
+        assert!(folds[2] > folds[i] + 45, "{folds:?}");
+    }
+    for i in [0, 2, 3, 4] {
+        assert!(limps[1] > limps[i] + 40, "{limps:?}");
+        assert!(
+            defends_by_call[1] > defends_by_call[i] + 20,
+            "{defends_by_call:?}"
+        );
+    }
+    for i in 0..4 {
+        assert!(raises[4] > raises[i] + 35, "{raises:?}");
+    }
+}
+
+#[test]
+fn hidden_cards_and_shuffle_state_do_not_affect_a_decision() {
+    use serde_json::{Value, json};
+    fn change_unseen(mut state: Value, seat: usize, seats: usize) -> Value {
+        let deck = state["hand"]["deck"].as_array_mut().unwrap();
+        let other = (seat + 1) % seats;
+        // Swap an unexposed pocket card and the undealt river.
+        deck.swap(other, 2 * seats + 4);
+        state["rng"]["state"] = json!("fedcba9876543210");
+        state
+    }
+
+    let mut game = Match::new(72);
+    let button = game.hand.button;
+    game.apply(button, PlayerAction::Call).unwrap();
+    game.apply(button.other(), PlayerAction::Check).unwrap();
+    let seat = game.hand.to_act.unwrap();
+    let alt: Match = serde_json::from_value(change_unseen(
+        serde_json::to_value(&game).unwrap(),
+        seat.idx(),
+        2,
+    ))
+    .unwrap();
+    assert_eq!(game.view(seat), alt.view(seat));
+    assert_eq!(game.decision_seed(), alt.decision_seed());
+    for who in Opponent::ALL {
+        let p = Personality::Standard(who);
+        assert_eq!(
+            decide(&game.view(seat), p, game.decision_seed()),
+            decide(&alt.view(seat), p, alt.decision_seed())
+        );
+    }
+
+    for seats in [2, 4] {
+        let table = poker_core::Table::solo(48, vec![poker_core::SeatKind::Player; seats]).unwrap();
+        let seat = table.hand.to_act.unwrap();
+        let alt: poker_core::Table = serde_json::from_value(change_unseen(
+            serde_json::to_value(&table).unwrap(),
+            seat,
+            seats,
+        ))
+        .unwrap();
+        assert_eq!(table.view(seat), alt.view(seat));
+        assert_eq!(table.decision_seed(), alt.decision_seed());
+        for who in Opponent::ALL {
+            assert_eq!(
+                decide_table(&table.view(seat), who, table.decision_seed()),
+                decide_table(&alt.view(seat), who, alt.decision_seed())
+            );
+        }
+    }
+}
+
+#[test]
+fn a_checked_through_flop_ends_preflop_initiative() {
+    let mut game = Match::new(42);
+    let button = game.hand.button;
+    game.apply(button, PlayerAction::RaiseTo { amount: 40 })
+        .unwrap();
+    game.apply(button.other(), PlayerAction::Call).unwrap();
+    assert!(Situation::new(&game.view(button)).was_aggressor);
+    for seat in [button.other(), button] {
+        game.apply(seat, PlayerAction::Check).unwrap();
+    }
+    assert_eq!(game.hand.street, Street::Turn);
+    assert!(!Situation::new(&game.view(button)).was_aggressor);
+}
+
+#[test]
+fn heads_up_table_uses_the_same_public_reads_as_a_duel() {
+    // The human bet on each street of hand one. Preserve that read on the server's
+    // table path as well as on the local match path.
+    let deck = spot_deck("Kc Qc", "Js Ts", "9s 8s 2h 5c 3d");
+    let mut game = Match::duel("test".into(), HU, &deck).unwrap();
+    let mut table = poker_core::Table::online(
+        "test".into(),
+        vec![poker_core::SeatKind::Player; 2],
+        0,
+        &deck,
+    )
+    .unwrap();
+    use PlayerAction::{Call, Check, Fold, RaiseTo};
+    for (seat, action) in [
+        (HU, RaiseTo { amount: 40 }),
+        (BOT, Call),
+        (BOT, Check),
+        (HU, RaiseTo { amount: 30 }),
+        (BOT, Call),
+        (BOT, Check),
+        (HU, RaiseTo { amount: 30 }),
+        (BOT, Fold),
+    ] {
+        game.apply(seat, action).unwrap();
+        table.apply(seat.idx(), action).unwrap();
+    }
+    game.next_hand_dealt(&deck).unwrap();
+    table.next_hand_dealt(&deck).unwrap();
+    for (seat, action) in [(BOT, Call), (HU, Check), (HU, RaiseTo { amount: 40 })] {
+        game.apply(seat, action).unwrap();
+        table.apply(seat.idx(), action).unwrap();
+    }
+    let duel = game.view(BOT);
+    let at_table = table.view(BOT.idx());
+    let mut forgetful = duel.clone();
+    forgetful.history.clear();
+    assert!(aggression_frequency(&duel) > aggression_frequency(&forgetful));
+    let mut changed = false;
+    for seed in 0..100 {
+        let p = Personality::Standard(Opponent::Alex);
+        let action = decide(&duel, p, seed);
+        assert_eq!(action, decide_table(&at_table, Opponent::Alex, seed));
+        changed |= action != decide(&forgetful, p, seed);
+    }
+    assert!(
+        changed,
+        "public history must affect the actions compared above"
+    );
+}
+
+#[test]
+fn profiles_have_valid_ranges_and_probabilities() {
+    for who in Opponent::ALL {
+        let s = style(who);
+        for probability in [
+            s.open_deep,
+            s.open_mid,
+            s.limp,
+            s.three_bet,
+            s.trap,
+            s.noise,
+        ] {
+            assert!((0.0..=1.0).contains(&probability), "{who:?}: {s:?}");
+        }
+        assert!(s.open_mid <= s.open_deep && s.three_bet < s.open_mid);
+        assert!(s.call_bonus.is_finite() && s.call_bonus.abs() < 1.0);
+        for scale in [s.value, s.bluff, s.raise, s.size, s.push] {
+            assert!(scale.is_finite() && scale > 0.0, "{who:?}: {s:?}");
+        }
     }
 }

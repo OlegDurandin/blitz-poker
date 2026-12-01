@@ -152,7 +152,79 @@ pub fn best_hand(cards: &[Card]) -> BestHand {
 
 /// Strength only, for hot loops such as Monte Carlo equity.
 pub fn hand_value(cards: &[Card]) -> HandValue {
-    best_hand(cards).value
+    assert!((5..=7).contains(&cards.len()), "need 5 to 7 cards");
+    let (mut ranks, mut pairs, mut trips, mut quads) = (0u16, 0u16, 0u16, 0u16);
+    let mut suits = [0u16; 4];
+    for c in cards {
+        let bit = 1 << c.rank();
+        let suit = &mut suits[c.suit() as usize];
+        if *suit & bit != 0 {
+            return best_hand(cards).value;
+        }
+        *suit |= bit;
+        quads |= trips & bit;
+        trips |= pairs & bit;
+        pairs |= ranks & bit;
+        ranks |= bit;
+    }
+
+    // With at most seven cards, a flush cannot coexist with quads or a full house.
+    if let Some(flush) = suits.into_iter().find(|r| r.count_ones() >= 5) {
+        return match straight_high(flush) {
+            Some(high) => encode(8, &[high]),
+            None => ranked(5, &[], flush, 5),
+        };
+    }
+    if quads != 0 {
+        return ranked(7, &[highest(quads)], ranks ^ quads, 1);
+    }
+    if trips != 0 {
+        let top = highest(trips);
+        let other_pairs = pairs ^ (1 << top);
+        if other_pairs != 0 {
+            return encode(6, &[top, highest(other_pairs)]);
+        }
+    }
+    if let Some(high) = straight_high(ranks) {
+        return encode(4, &[high]);
+    }
+    if trips != 0 {
+        return ranked(3, &[highest(trips)], ranks ^ trips, 2);
+    }
+    if pairs != 0 {
+        let first = highest(pairs);
+        let others = pairs ^ (1 << first);
+        if others != 0 {
+            let second = highest(others);
+            return ranked(2, &[first, second], ranks ^ (1 << first) ^ (1 << second), 1);
+        }
+        return ranked(1, &[first], ranks ^ pairs, 3);
+    }
+    ranked(0, &[], ranks, 5)
+}
+
+fn highest(ranks: u16) -> Rank {
+    (15 - ranks.leading_zeros()) as Rank
+}
+
+fn straight_high(ranks: u16) -> Option<Rank> {
+    let ends = ranks & (ranks << 1) & (ranks << 2) & (ranks << 3) & (ranks << 4);
+    if ends != 0 {
+        Some(highest(ends))
+    } else {
+        (ranks & 0x100f == 0x100f).then_some(3)
+    }
+}
+
+/// Append the highest distinct kickers to the made combination.
+fn ranked(class: u32, made: &[Rank], mut remaining: u16, count: usize) -> HandValue {
+    let mut kickers = [0; 5];
+    kickers[..made.len()].copy_from_slice(made);
+    for dest in &mut kickers[made.len()..made.len() + count] {
+        *dest = highest(remaining);
+        remaining ^= 1 << *dest;
+    }
+    encode(class, &kickers)
 }
 
 #[cfg(test)]
@@ -166,6 +238,28 @@ mod tests {
 
     fn val(s: &str) -> HandValue {
         hand_value(&cards(s))
+    }
+
+    #[test]
+    fn fast_strength_matches_best_five() {
+        let mut rng = crate::rng::Rng::new(3791);
+        let mut deck = crate::card::full_deck();
+        for _ in 0..30_000 {
+            rng.shuffle(&mut deck);
+            for len in 5..=7 {
+                let hand = &deck[..len];
+                assert_eq!(hand_value(hand), best_hand(hand).value, "{hand:?}");
+            }
+        }
+        for exact in [
+            "As 2s 3s 4s 5s 6s Ah",
+            "Ad Ac As 8d 8h 8s 2c",
+            "2c 2d 3h 3s Ad Ah Kd",
+            "As Ks Qs Js Ts 2h 4c",
+        ] {
+            let hand = cards(exact);
+            assert_eq!(hand_value(&hand), best_hand(&hand).value);
+        }
     }
 
     #[test]
@@ -246,7 +340,9 @@ mod tests {
                 for c in b + 1..52 {
                     for d in c + 1..52 {
                         for e in d + 1..52 {
-                            let (v, _) = eval5([deck[a], deck[b], deck[c], deck[d], deck[e]]);
+                            let hand = [deck[a], deck[b], deck[c], deck[d], deck[e]];
+                            let (v, _) = eval5(hand);
+                            assert_eq!(hand_value(&hand), v);
                             counts[v.category() as usize] += 1;
                         }
                     }

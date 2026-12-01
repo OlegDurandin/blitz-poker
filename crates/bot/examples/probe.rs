@@ -106,6 +106,21 @@ fn spots() -> Vec<Spot> {
             expect: "fold (rare bluff-raise)",
         },
         Spot {
+            name: "Turn flush draw after a checked flop",
+            button: B,
+            human: "Kd Qd",
+            bot: "Jh Th",
+            board: "Kh 8h 2c 3s 4d",
+            script: &[
+                (B, RaiseTo { amount: 40 }),
+                (H, Call),
+                (H, Check),
+                (B, Check),
+                (H, Check),
+            ],
+            expect: "some semi-bluffs; checked flop resets initiative",
+        },
+        Spot {
             name: "River nuts, opp bets",
             button: H,
             human: "Kc Kd",

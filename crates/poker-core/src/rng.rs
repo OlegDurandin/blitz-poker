@@ -56,6 +56,22 @@ impl Rng {
     }
 }
 
+/// Reproducible bot variation built only from information visible to the acting seat.
+/// In particular, the match id and the shuffle generator are not inputs.
+pub(crate) fn bot_seed(
+    hand: u8,
+    actions: usize,
+    pot: u32,
+    hole: Option<[crate::Card; 2]>,
+    board: &[crate::Card],
+) -> u64 {
+    let point = mix((u64::from(hand) << 32) | actions as u64) ^ u64::from(pot);
+    hole.into_iter()
+        .flatten()
+        .chain(board.iter().copied())
+        .fold(point, |seed, card| mix(seed ^ (card.index() as u64 + 1)))
+}
+
 /// SplitMix64 finalizer; also usable as a cheap hash for deriving sub-seeds.
 pub fn mix(mut z: u64) -> u64 {
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);

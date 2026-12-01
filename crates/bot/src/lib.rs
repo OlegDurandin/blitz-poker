@@ -152,7 +152,10 @@ pub fn decide(view: &PlayerView, personality: Personality, seed: u64) -> PlayerA
     let Some(legal) = view.legal.as_ref() else {
         return PlayerAction::Check;
     };
-    sanitize(legal, policy(view, legal, personality, seed))
+    sanitize(
+        legal,
+        policy(view, legal, personality, seed, aggression_frequency(view)),
+    )
 }
 
 fn policy(
@@ -160,6 +163,7 @@ fn policy(
     legal: &LegalActions,
     personality: Personality,
     seed: u64,
+    frequency: f64,
 ) -> PlayerAction {
     let opponent = match personality {
         Personality::Tutorial => return passive(legal),
@@ -168,10 +172,11 @@ fn policy(
     let st = style(opponent);
     let mut rng = Rng::new(seed);
     let s = Situation::new(view);
+    let range = opponent_range(view, frequency);
     if view.street == Street::Preflop {
-        preflop(view, &s, &st, legal, &mut rng)
+        preflop(view, &s, &st, legal, range, &mut rng)
     } else {
-        postflop(view, &s, &st, legal, &mut rng)
+        postflop(view, &s, &st, legal, range, &mut rng)
     }
 }
 
@@ -229,7 +234,7 @@ impl Situation {
             .actions
             .iter()
             .rev()
-            .filter(|a| a.street < v.street)
+            .filter(|a| a.street < v.street && a.street.next() == v.street)
             .find(aggressive)
             .map(|a| a.seat);
         Situation {
@@ -277,8 +282,8 @@ fn push_share(eff: f64) -> f64 {
 }
 
 /// Monte Carlo equity, blurred by the style's misjudgement.
-fn felt_equity(v: &PlayerView, st: &Style, rng: &mut Rng) -> f64 {
-    let e = equity(v.hole, &v.board, opponent_range(v), ITERATIONS, rng);
+fn felt_equity(v: &PlayerView, st: &Style, range: f64, rng: &mut Rng) -> f64 {
+    let e = equity(v.hole, &v.board, range, ITERATIONS, rng);
     if st.noise > 0.0 {
         (e + (rng.unit() * 2.0 - 1.0) * st.noise).clamp(0.0, 1.0)
     } else {
@@ -291,6 +296,7 @@ fn preflop(
     s: &Situation,
     st: &Style,
     legal: &LegalActions,
+    range: f64,
     rng: &mut Rng,
 ) -> PlayerAction {
     let top = top_share(v.hole);
@@ -352,7 +358,7 @@ fn preflop(
     }
 
     // Facing a raise.
-    let equity = felt_equity(v, st, rng);
+    let equity = felt_equity(v, st, range, rng);
     let stack = v.stacks[v.me.idx()];
     let committing = legal.call_is_all_in || s.to_call as f64 >= 0.35 * stack as f64;
     if committing {
@@ -404,9 +410,10 @@ fn postflop(
     s: &Situation,
     st: &Style,
     legal: &LegalActions,
+    range: f64,
     rng: &mut Rng,
 ) -> PlayerAction {
-    let equity = felt_equity(v, st, rng);
+    let equity = felt_equity(v, st, range, rng);
     let draw = v.street != Street::River && strong_draw(v.hole, &v.board);
     let read = Read {
         street: v.street,
@@ -585,17 +592,18 @@ fn strong_draw(hole: [Card; 2], board: &[Card]) -> bool {
 
 /// Fraction of the opponent's starting hands still assumed possible, given
 /// how aggressively they have played this hand.
-fn opponent_range(v: &PlayerView) -> f64 {
+fn opponent_range(v: &PlayerView, frequency: f64) -> f64 {
     let opp = v.me.other();
     let aggression = v
         .actions
         .iter()
         .filter(|a| a.seat == opp && matches!(a.kind, ActionKind::Bet | ActionKind::Raise))
         .count();
-    let opp_all_in = v
-        .actions
-        .iter()
-        .any(|a| a.seat == opp && a.all_in && a.kind != ActionKind::BigBlind);
+    let opp_all_in = v.actions.iter().any(|a| {
+        a.seat == opp
+            && a.all_in
+            && !matches!(a.kind, ActionKind::BigBlind | ActionKind::SmallBlind)
+    });
     let base: f64 = match aggression {
         0 => 1.0,
         1 => 0.6,
@@ -603,7 +611,7 @@ fn opponent_range(v: &PlayerView) -> f64 {
         _ => 0.25,
     };
     // Against a habitually aggressive opponent each bet means less.
-    let looseness = (aggression_frequency(v) / 0.3).clamp(1.0, 3.0);
+    let looseness = (frequency / 0.3).clamp(1.0, 3.0);
     let mut range = base.powf(1.0 / looseness);
     let called_preflop_raise = v.actions.iter().any(|a| {
         a.seat == opp && a.street == Street::Preflop && a.kind == ActionKind::Call && a.to > v.bb
@@ -624,9 +632,17 @@ fn opponent_range(v: &PlayerView) -> f64 {
 fn aggression_frequency(v: &PlayerView) -> f64 {
     let opp = v.me.other();
     let past = v.history.iter().flat_map(|h| h.actions.iter());
+    observed_aggression(
+        past.chain(&v.actions)
+            .filter(|a| a.seat == opp)
+            .map(|a| a.kind),
+    )
+}
+
+fn observed_aggression(actions: impl Iterator<Item = ActionKind>) -> f64 {
     let (mut aggressive, mut voluntary) = (0.0, 0.0);
-    for a in past.chain(v.actions.iter()).filter(|a| a.seat == opp) {
-        match a.kind {
+    for kind in actions {
+        match kind {
             ActionKind::Bet | ActionKind::Raise => {
                 aggressive += 1.0;
                 voluntary += 1.0;
