@@ -8,6 +8,7 @@ pub enum ChallengeCategory {
     WinnerPrediction,
     Outs,
     PotOdds,
+    RivalDecision,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -24,6 +25,7 @@ pub enum Answer {
     Cards(Vec<Card>),
     Number(i64),
     Choice(bool),
+    Action(RiverAction),
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -42,9 +44,32 @@ pub enum DrawTarget {
     FullHouse,
     FourOfAKind,
 }
+/// Explicit final-street assumptions for an authored heads-up exercise.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum RiverModel {
+    FacingBet { bluff_pct: u8 },
+    AfterCheck { fold_pct: u8, wins_showdown: bool },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RiverAction {
+    Check,
+    Bet,
+    Fold,
+    Call,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Rule {
+    Rival {
+        opponent: crate::Opponent,
+        pot: u32,
+        wager: u32,
+        model: RiverModel,
+    },
     Hand,
     Winners,
     Outs {
@@ -82,6 +107,9 @@ pub struct Solution {
     pub outs: Vec<Card>,
     /// Rounded to nearest 0.01%; calculations and EV decisions use integer ratios.
     pub threshold_bps: Option<u32>,
+    /// Expected net chips from this decision, in hundredths. All maxima are accepted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub action_values: Vec<(RiverAction, i64)>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Feedback {

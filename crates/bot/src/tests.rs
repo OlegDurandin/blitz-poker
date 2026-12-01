@@ -137,6 +137,7 @@ fn strategy_is_always_legal() {
                 Personality::Standard(who),
                 seed,
                 aggression_frequency(v),
+                || response_adjustment(v),
             );
             assert!(is_legal(v, raw), "raw {raw:?} illegal for {legal:?}");
             assert!(is_legal(v, final_action));
@@ -746,5 +747,67 @@ fn profiles_have_valid_ranges_and_probabilities() {
         for scale in [s.value, s.bluff, s.raise, s.size, s.push] {
             assert!(scale.is_finite() && scale > 0.0, "{who:?}: {s:?}");
         }
+    }
+}
+
+#[test]
+fn alex_adjusts_river_bluffs_only_after_repeated_public_responses() {
+    use PlayerAction::{Call, Check, Fold, RaiseTo};
+    let deck = spot_deck("Kc Qc", "Js Ts", "9s 8s 2h 5c 3d");
+    let mut game = Match::duel("river".into(), BOT, &deck).unwrap();
+    game.apply(BOT, Call).unwrap();
+    game.apply(HU, Check).unwrap();
+    for seat in [HU, BOT, HU, BOT, HU] {
+        game.apply(seat, Check).unwrap();
+    }
+    let base = game.view(BOT);
+
+    fn record(deck: &[Card], response: PlayerAction) -> poker_core::HandRecord {
+        let mut game = Match::duel("past".into(), BOT, deck).unwrap();
+        for (seat, a) in [
+            (BOT, Call),
+            (HU, Check),
+            (HU, Check),
+            (BOT, RaiseTo { amount: 20 }),
+            (HU, response),
+        ] {
+            game.apply(seat, a).unwrap();
+        }
+        while game.phase == Phase::InHand {
+            game.apply(game.hand.to_act.unwrap(), Check).unwrap();
+        }
+        game.view(BOT).history[0].clone()
+    }
+
+    let mut folders = base.clone();
+    let mut callers = base.clone();
+    for n in 1..=4 {
+        for (v, action) in [(&mut folders, Fold), (&mut callers, Call)] {
+            let mut hand = record(&deck, action);
+            hand.number = n;
+            v.history.push(hand);
+        }
+    }
+    let alex = Personality::Standard(Opponent::Alex);
+    let mut apart = 0;
+    for seed in 0..300 {
+        let fold_read = decide(&folders, alex, seed);
+        let call_read = decide(&callers, alex, seed);
+        assert!(is_legal(&base, fold_read) && is_legal(&base, call_read));
+        if fold_read != call_read {
+            assert!(matches!(fold_read, RaiseTo { .. }) && call_read == Check);
+            apart += 1;
+        }
+    }
+    assert!(
+        apart >= 5,
+        "distinct public histories changed only {apart} decisions"
+    );
+    let mut short = base.clone();
+    short.history.push(folders.history[0].clone());
+    for seed in 0..24 {
+        assert_eq!(decide(&short, alex, seed), decide(&base, alex, seed));
+        let other = Personality::Standard(Opponent::Tight);
+        assert_eq!(decide(&folders, other, seed), decide(&callers, other, seed));
     }
 }

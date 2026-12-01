@@ -1,12 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { connectDailyAnalytics } from './daily/analytics';
+import { VkAccess } from './platform/VkAccess';
 import { App } from './App';
 import { reloadIfStale } from './freshness';
+import { connectFeedbackVisibility } from './game/feedback';
 import { platform } from './platform';
 import './styles.css';
 
 platform.init();
+connectFeedbackVisibility();
 connectDailyAnalytics();
 // Keep a bottom sheet above the keyboard in mobile WebViews.
 function viewportSize() {
@@ -23,7 +26,7 @@ void reloadIfStale().then((reloading) => {
   if (reloading) return;
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <VkAccess><App /></VkAccess>
     </StrictMode>,
   );
 });

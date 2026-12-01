@@ -2,6 +2,7 @@
 // https://vk.com/app<id>#room=<id>.
 
 import bridge from '@vkontakte/vk-bridge';
+import { vkChoice, vkNotice } from './vkConsent';
 import { parseRoom } from '../pvp/config';
 import { clearRoomFromLocation, clipboardCopy, onHashInvite, roomFromLocation } from './browser';
 import type { Platform, PlatformUser } from './types';
@@ -42,6 +43,13 @@ function onVkInvite(cb: (roomId: string) => void): () => void {
   };
 }
 
+// Only the history screen owns the native banner. Ignore a delayed availability
+// check if navigation changed while the bridge was answering.
+let bannerGeneration = 0;
+let bannerRequested = false;
+
+let profileRequest: { owner: string | null; result: Promise<PlatformUser | null> } | undefined;
+
 export const vk: Platform = {
   name: 'vk',
   label: 'VK',
@@ -55,17 +63,47 @@ export const vk: Platform = {
       .catch(() => {});
   },
 
+  onViewHidden(notify) {
+    const listener: Parameters<typeof bridge.subscribe>[0] = ({ detail }) => {
+      if (detail.type === 'VKWebAppViewHide') notify(true);
+      if (detail.type === 'VKWebAppViewRestore') notify(false);
+    };
+    bridge.subscribe(listener);
+    return () => bridge.unsubscribe(listener);
+  },
+
+  historyBanner(visible) {
+    if (import.meta.env.VITE_VK_BANNER_ADS !== '1') return;
+    const generation = ++bannerGeneration;
+    if (!visible) {
+      if (bannerRequested) void bridge.send('VKWebAppHideBannerAd').catch(() => {});
+      bannerRequested = false;
+      return;
+    }
+    void bridge.supportsAsync('VKWebAppShowBannerAd').then(async supported => {
+      if (!supported || generation !== bannerGeneration) return;
+      bannerRequested = true;
+      await bridge.send('VKWebAppShowBannerAd', { banner_location: 'top', layout_type: 'resize' });
+      if (!bannerRequested) await bridge.send('VKWebAppHideBannerAd');
+    }).catch(() => {});
+  },
+
   haptic() {
     if (hapticsSupported) bridge.send('VKWebAppTapticSelectionChanged').catch(() => {});
   },
 
   async getUser(): Promise<PlatformUser | null> {
-    try {
-      const u = await withTimeout(bridge.send('VKWebAppGetUserInfo'));
-      return { name: u.first_name, photo: u.photo_100 ?? null };
-    } catch {
-      return null;
+    if (vkChoice() !== 'profile') return null;
+    const owner = new URLSearchParams(window.location.search).get('vk_user_id');
+    if (profileRequest?.owner !== owner) {
+      // Home and authentication can request the profile together. Respect a
+      // native refusal for this visit; a fresh choice in settings reloads it.
+      const result = withTimeout(bridge.send('VKWebAppGetUserInfo'))
+        .then(u => ({ name: u.first_name, photo: u.photo_100 ?? null }))
+        .catch(() => null);
+      profileRequest = { owner, result };
     }
+    return profileRequest.result;
   },
 
   async share(link) {
@@ -87,7 +125,11 @@ export const vk: Platform = {
     }
   },
 
-  authProof: () => ({ launch_params: window.location.search.slice(1) }),
+  authProof() {
+    const choice = vkChoice();
+    if (choice !== 'basic' && choice !== 'profile') return null;
+    return { launch_params: window.location.search.slice(1), vk_consent: { notice: vkNotice, share_profile: choice === 'profile' } };
+  },
 
   /**
    * VK passes the part after `#` to the Mini App as `location.hash` (not on

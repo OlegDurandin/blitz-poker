@@ -16,6 +16,27 @@ pub fn validate(c: &Challenge) -> Result<(), &'static str> {
         return Err("duplicate_cards");
     }
     match &c.rule {
+        Rule::Rival {
+            pot, wager, model, ..
+        } => {
+            if c.players.len() != 1
+                || c.players[0].len() != 2
+                || c.board.len() != 5
+                || *pot == 0
+                || *wager == 0
+            {
+                return Err("river_scenario");
+            }
+            match model {
+                RiverModel::FacingBet { bluff_pct } if *bluff_pct > 100 || wager > pot => {
+                    return Err("river_price");
+                }
+                RiverModel::AfterCheck { fold_pct, .. } if *fold_pct > 100 => {
+                    return Err("fold_frequency");
+                }
+                _ => {}
+            }
+        }
         Rule::Hand | Rule::Winners | Rule::Outs { .. } => {
             if c.players.is_empty() || c.players.len() > 4 || c.players.iter().any(|p| p.len() != 2)
             {
@@ -41,6 +62,7 @@ pub fn validate(c: &Challenge) -> Result<(), &'static str> {
         }
     }
     let valid = match (&c.category, &c.rule, &c.answer_spec) {
+        (ChallengeCategory::RivalDecision, Rule::Rival { .. }, AnswerSpec::SingleChoice) => true,
         (
             ChallengeCategory::HandRecognition,
             Rule::Hand,
@@ -129,8 +151,40 @@ pub fn solution(c: &Challenge) -> Result<Solution, &'static str> {
             .collect(),
         outs: vec![],
         threshold_bps: None,
+        action_values: vec![],
     };
     s.answer = match c.rule {
+        Rule::Rival {
+            pot, wager, model, ..
+        } => {
+            use RiverAction::*;
+            let pot = i64::from(pot);
+            let wager = i64::from(wager);
+            s.action_values = match model {
+                RiverModel::FacingBet { bluff_pct } => {
+                    let win = i64::from(bluff_pct);
+                    vec![(Fold, 0), (Call, win * pot - (100 - win) * wager)]
+                }
+                RiverModel::AfterCheck {
+                    fold_pct,
+                    wins_showdown,
+                } => {
+                    let fold = i64::from(fold_pct);
+                    let check = if wins_showdown { pot } else { 0 };
+                    let called = if wins_showdown { pot + wager } else { -wager };
+                    vec![
+                        (Check, 100 * check),
+                        (Bet, fold * pot + (100 - fold) * called),
+                    ]
+                }
+            };
+            let best = s
+                .action_values
+                .iter()
+                .max_by_key(|(_, value)| value)
+                .expect("two legal actions");
+            Answer::Action(best.0)
+        }
         Rule::Hand if c.answer_spec == AnswerSpec::CardSelection => {
             Answer::Cards(best[0].cards.to_vec())
         }
@@ -187,6 +241,13 @@ pub fn grade(c: &Challenge, answer: &Answer) -> Result<Feedback, &'static str> {
                 && selected.iter().collect::<HashSet<_>>().len() == 5
                 && selected.iter().all(|c| known.contains(c))
                 && hand_value(selected) == hand_value(&known)
+        }
+        (Answer::Action(_), Answer::Action(chosen)) => {
+            let best = solution.action_values.iter().map(|(_, v)| v).max();
+            solution
+                .action_values
+                .iter()
+                .any(|(a, v)| a == chosen && Some(v) == best)
         }
         (Answer::Cards(a), Answer::Cards(b)) => same_set(a, b),
         (Answer::Players(a), Answer::Players(b)) => same_set(a, b),

@@ -3,13 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DailyScreen } from './daily/DailyChallenges';
 import { useDailyChallenges } from './daily/useDailyChallenges';
 import { ProfileScreen } from './profile/Profile';
+import { syncTraining, TRAINING_EDIT, TRAINING_ERROR } from './challenges/sync';
 import { accountKey, syncLocal } from './profile/api';
 import { ConfirmDialog } from './components/Dialog';
 import { OpponentPicker } from './components/OpponentPicker';
 import { TablePicker } from './components/TablePicker';
 import { PauseMenu } from './components/PauseMenu';
 import type { Opponent } from './engine/types';
-import { engine, initEngine } from './engine/engine';
+import { challengeEngine, engine, initEngine } from './engine/engine';
 import { track } from './game/analytics';
 import { quickStartTarget } from './game/quickStart';
 import { botName } from './game/opponents';
@@ -73,6 +74,42 @@ export function App() {
   const game = useGame({ paused: screen.name === 'challenges' || dailyOpen || profileOpen || menuOpen || rulesOpen || confirm !== null });
   const ring = useTableGame({ paused: screen.name === 'challenges' || dailyOpen || profileOpen || menuOpen || rulesOpen || confirm !== null });
   const duel = useDuel(screen.name === 'duel' || screen.name === 'table_online');
+
+  const engineReady = screen.name !== 'loading' && screen.name !== 'engine_error';
+  useEffect(() => {
+    const owner = accountKey();
+    if (!engineReady || !owner || !PVP_URL) return;
+    const catalog = challengeEngine.catalog();
+    const ids = catalog.challenges.map(c => c.id);
+    let stopped = false, running = false, queued = false;
+    let timer: number;
+    const sync = async () => {
+      if (running) { queued = true; return; }
+      running = true;
+      try { await syncTraining(owner, catalog.version, ids); }
+      catch { if (!stopped) window.dispatchEvent(new Event(TRAINING_ERROR)); }
+      finally {
+        running = false;
+        if (!stopped && queued) { queued = false; schedule(); }
+      }
+    };
+    const schedule = () => { window.clearTimeout(timer); timer = window.setTimeout(sync, 200); };
+    schedule();
+    const interval = window.setInterval(schedule, 60_000);
+    for (const event of [TRAINING_EDIT, 'focus', 'online']) window.addEventListener(event, schedule);
+    return () => {
+      stopped = true;
+      for (const event of [TRAINING_EDIT, 'focus', 'online']) window.removeEventListener(event, schedule);
+      window.clearTimeout(timer); window.clearInterval(interval);
+    };
+  }, [engineReady]);
+
+  const showBanner = screen.name === 'stats' && !profileOpen && !dailyOpen && !rulesOpen;
+  useEffect(() => {
+    if (!showBanner) return;
+    platform.historyBanner?.(true);
+    return () => platform.historyBanner?.(false);
+  }, [showBanner]);
 
   const roomView = duel.state.room?.game;
   const tableView = duel.state.table?.game;
@@ -216,7 +253,7 @@ export function App() {
   const onStart = () => {
     const firstLaunch = !storage.isTutorialDone();
     track('start_click', { first_launch: firstLaunch });
-    if (PVP_URL && accountKey()) startRealMatch();
+    if (platform.name !== 'vk' && PVP_URL && accountKey()) startRealMatch();
     else if (firstLaunch) toTable(game.startTutorial());
     else startRealMatch();
   };
@@ -238,14 +275,16 @@ export function App() {
 
   const skipTutorial = () => {
     game.finishTutorial(true);
-    startRealMatch();
+    if (storage.loadMatch().kind === 'ok') goHome();
+    else startRealMatch();
   };
 
   const onNext = () => {
     const view = game.session?.view;
     if (view?.kind === 'tutorial') {
       game.finishTutorial(false);
-      startRealMatch();
+      if (storage.loadMatch().kind === 'ok') goHome();
+      else startRealMatch();
       return;
     }
     const next = game.nextHand();
@@ -321,6 +360,7 @@ export function App() {
           hasSavedMatch={storage.loadMatch().kind === 'ok'}
           tutorialInProgress={!storage.isTutorialDone() && storage.loadTutorial().kind === 'ok'}
           justFinished={justFinished}
+          onTutorial={() => storage.loadTutorial().kind === 'ok' ? onContinueTutorial() : toTable(game.startTutorial())}
           onStart={onStart}
           onContinue={onContinue}
           onRestart={() => setConfirm('restart')}
@@ -357,7 +397,8 @@ export function App() {
       );
       break;
     case 'challenges':
-      content = <Challenges onExit={goHome} resume={screen.resume} />;
+      content = <Challenges onExit={goHome} resume={screen.resume}
+        onPlayRival={activeRoom.get() ? undefined : id => startTable([id])} />;
       break;
     case 'ring':
       content = ringView ? (
@@ -415,9 +456,7 @@ export function App() {
     case 'result':
       content = view?.result ? (
         <Result
-          result={view.result}
-          matchId={view.match_id}
-          opponent={view.opponent}
+          view={view}
           onRematch={() => {
             track('rematch_clicked', { previous_result: view.result!.outcome, opponent: view.opponent });
             startRealMatch(view.opponent);
@@ -473,7 +512,7 @@ export function App() {
     case 'stats':
       content = archive ? (
         <Stats
-          stats={game.stats}
+          stats={storage.loadStats()}
           matches={archive.matches}
           skipped={archive.skipped}
           onBack={goHome}
@@ -498,6 +537,7 @@ export function App() {
           title="История раздач"
           subtitle={subtitle}
           hands={historyHands}
+          reviewOpponent={from === 'result' ? view?.opponent : archived?.status === 'completed' ? archived.opponent ?? 'alex' : undefined}
           botName={botName(from === 'result' ? view?.opponent : archived?.opponent)}
           onBack={() => setScreen(from === 'result' ? { name: 'result' } : { name: 'stats' })}
           onOpen={(h) => {
@@ -646,7 +686,7 @@ export function App() {
       {pickerOpen && (
         <OpponentPicker
           selected={opponent}
-          stats={game.stats}
+          stats={storage.loadStats()}
           onClose={() => setPickerOpen(false)}
           onSelect={(id) => {
             setOpponent(id);

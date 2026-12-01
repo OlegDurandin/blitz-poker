@@ -5,7 +5,10 @@ use std::collections::HashSet;
 
 #[test]
 fn catalog_has_sixty_independently_checked_exercises() {
-    let all = catalog::catalog();
+    let all: Vec<_> = catalog::catalog()
+        .into_iter()
+        .filter(|c| c.category != ChallengeCategory::RivalDecision)
+        .collect();
     let expected: Value = serde_json::from_str(include_str!("expected.json")).unwrap();
     assert_eq!(all.len(), 60);
     assert_eq!(all.iter().map(|c| &c.id).collect::<HashSet<_>>().len(), 60);
@@ -211,6 +214,50 @@ fn procedural_math_is_valid_reproducible_and_uses_exact_ev() {
         if let Some(e) = equity_bps {
             let ev = i64::from(e) * i64::from(pot) - (10000 - i64::from(e)) * i64::from(call);
             assert_eq!(s.answer, Answer::Choice(ev >= 0));
+        }
+    }
+}
+
+#[test]
+fn rival_scenarios_grade_every_action_by_exact_payoff() {
+    use RiverAction::*;
+    // Independent net chip values x 100 for passive and active lines.
+    let cases = [
+        ("novice", [(10000, 13200), (0, -1200), (0, 0)]),
+        ("station", [(0, -3500), (12000, 17100), (0, -3000)]),
+        ("tight", [(0, 3000), (0, -2400), (0, -900)]),
+        ("aggressor", [(0, 3000), (0, -2250), (0, 0)]),
+        ("alex", [(0, 0), (0, 1000), (0, -800)]),
+    ];
+    let all = catalog::catalog();
+    assert_eq!(all.len(), 75);
+    for (who, cases) in cases {
+        for (i, (passive, active)) in cases.into_iter().enumerate() {
+            let c = resolve(&format!("rival-{who}-{}", i + 1)).unwrap();
+            let Rule::Rival {
+                opponent, model, ..
+            } = c.rule
+            else {
+                panic!("missing rival")
+            };
+            assert_eq!(serde_json::to_value(opponent).unwrap(), who);
+            let (a, b) = if matches!(model, RiverModel::FacingBet { .. }) {
+                (Fold, Call)
+            } else {
+                (Check, Bet)
+            };
+            assert_eq!(
+                solution(&c).unwrap().action_values,
+                vec![(a, passive), (b, active)]
+            );
+            for action in [Fold, Call, Check, Bet] {
+                assert_eq!(
+                    grade(&c, &Answer::Action(action)).unwrap().is_correct,
+                    (action == a && passive >= active) || (action == b && active >= passive),
+                    "{}",
+                    c.id
+                );
+            }
         }
     }
 }

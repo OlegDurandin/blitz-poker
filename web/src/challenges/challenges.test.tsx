@@ -31,7 +31,7 @@ function reply(p: Progress, id: string, right = true, time = now): Progress {
 }
 describe('challenge WASM and localized presentation', () => {
   it('round-trips every catalog solution through WASM and renders the question and explanation', () => {
-    expect(catalog).toHaveLength(60);
+    expect(catalog).toHaveLength(75);
     for (const challenge of catalog) {
       expect(messageKeys.has(challenge.question_key)).toBe(true);
       expect(messageKeys.has(challenge.explanation_key)).toBe(true);
@@ -189,4 +189,43 @@ it('keeps mixed training mixed and opens a saved explanation from the home resum
   const task = renderToStaticMarkup(<Challenges onExit={() => {}} resume />);
   expect(task).toContain(t('correct'));
   expect(task).toContain(t('your_answer', { answer: '' }).trim());
+});
+
+it('resumes a themed series with either break-even answer and reviews the actual mistakes', () => {
+  const ids = training(emptyProgress(1), catalog, 'rival_alex', 0);
+  expect(ids).toEqual(['rival-alex-1','rival-alex-2','rival-alex-3']);
+  for (const action of ['check','bet'] as const) {
+    const answer: Answer = {type:'action',value:action};
+    const feedback = challengeEngine.grade(ids[0],answer).feedback;
+    expect(feedback.is_correct).toBe(true);
+    let p = begin(emptyProgress(1),'rival_alex',ids,'alex-run','2026-12-01');
+    p = submit(p,c(ids[0]),answer,feedback,25,now);
+    expect(saveProgress(null,p)).toBe(true);
+    const loaded = loadProgress(null,1,catalog.map(c => c.id));
+    expect(loaded.blocked).toBe(false);
+    expect(loaded.progress.current).toEqual(p.current);
+    const html = renderToStaticMarkup(<ChallengeTask challenge={c(ids[0])} index={0} total={3}
+      feedback={feedback} attempt={p.current!.results[0]} onAnswer={()=>{}} onNext={()=>{}} />);
+    expect(html).toContain(t('rival.tie'));
+    expect(html).toContain('Бот Алекс');
+    p = reply(advance(loaded.progress), ids[1], false);
+    expect(training(p,catalog,'review',0)).toEqual([ids[1]]);
+    expect(Object.keys(p.daily)).toHaveLength(0);
+  }
+});
+
+describe('cross-device training', () => {
+  it('merges offline answers, keeps an advanced cursor and stays idempotent on retry', async () => {
+    const { mergeProgress } = await import('./sync');
+    const base = begin(emptyProgress(1), 'hand_recognition', ['h01', 'h02'], 'phone', '2026-12-01');
+    const phone = advance(reply(base, 'h01'));
+    const other = reply(begin(emptyProgress(1), 'mixed', ['h01'], 'tablet', '2026-12-02'), 'h01', false, now + 86400000);
+    const merged = mergeProgress(phone, other);
+    expect(merged.attempts.h01.map(a => [a.attempt, a.is_correct])).toEqual([[1,true],[2,false]]);
+    expect(merged.active_days).toHaveLength(2);
+    expect(merged.current?.id).toBe('tablet');
+    expect(mergeProgress(merged, phone)).toEqual(merged);
+    expect(mergeProgress(base, phone).current?.cursor).toBe(1);
+    expect(mergeProgress(merged, {...emptyProgress(1), reset_at: now} ).current).toBeNull();
+  });
 });

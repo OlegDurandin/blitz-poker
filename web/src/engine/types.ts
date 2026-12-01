@@ -241,6 +241,13 @@ export interface TableResult {
   best_hands: ({ category: Category; cards: Card[] } | null)[];
 }
 
+export interface TableHandRecord {
+  number: number;
+  start_stacks: number[];
+  actions: TableAction[];
+  outcome: TableOutcome;
+}
+
 export interface TableView {
   schema: number;
   table_id: string;
@@ -274,6 +281,7 @@ export interface TableView {
   is_final_hand: boolean;
   next_blinds: [number, number] | null;
   result: TableResult | null;
+  history?: TableHandRecord[];
 }
 
 /** Opaque table snapshot; stored and passed back verbatim. */

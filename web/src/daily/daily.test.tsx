@@ -36,7 +36,7 @@ describe('daily challenges', () => {
   });
   it('keeps guest, error and capped states informative', () => {
     const guest = { ...state(null), available: false };
-    expect(renderToStaticMarkup(<DailyCard state={guest} onOpen={() => {}} />)).toContain('VK или Telegram');
+    expect(renderToStaticMarkup(<DailyCard state={guest} onOpen={() => {}} />)).toContain('из своего аккаунта');
     expect(renderToStaticMarkup(<DailyScreen state={{ ...guest, error: 'Нет сети' }} onClose={() => {}} onPlay={() => {}} />)).toContain('Повторить');
     const d = data(); d.items[0] = { ...d.items[0], progress: 2, status: 'rewarded', awarded_xp: 0, reward_reason: 'xp_limit' };
     const html = renderToStaticMarkup(<DailyScreen state={state(d)} onClose={() => {}} onPlay={() => {}} />);

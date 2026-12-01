@@ -38,7 +38,13 @@ function persist(s: Session): boolean {
   if (s.view.kind === 'tutorial') return storage.saveTutorial(saved);
   if (s.view.phase === 'match_over' && s.view.result) {
     const r = s.view.result;
-    if (!queueLocal({ match_id: s.view.match_id, mode: 'solo', outcome: r.outcome, final_stack: r.final_stacks[0], hands_played: r.hands_played, hands_won: r.hands_won[0], opponents: [botName(s.view.opponent)] }, s.meta.profileOwner)) {
+    const current = storage.loadStats();
+    if (!current.countedIds.includes(s.view.match_id) && current.lastMatchId !== s.view.match_id) {
+      const facts = archiveMatch(s.state, s.view, s.meta);
+      const updated = recordResult(current, s.view.match_id, r.outcome, facts, s.view.opponent);
+      if (!storage.saveStats(updated)) { storage.saveMatch(saved); return false; }
+    }
+    if (!queueLocal({ bot_results: [{ opponent: s.view.opponent, outcome: r.outcome }], match_id: s.view.match_id, mode: 'solo', outcome: r.outcome, final_stack: r.final_stacks[0], hands_played: r.hands_played, hands_won: r.hands_won[0], opponents: [botName(s.view.opponent)] }, s.meta.profileOwner)) {
       storage.saveMatch(saved);
       return false;
     }
@@ -147,7 +153,9 @@ export function useGame({ paused }: { paused: boolean }) {
     const next: Session = { state: res.state, view: res.view, meta: loaded.saved.meta };
     sessionRef.current = next;
     setSession(next);
-    persist(next);
+    const saved = persist(next);
+    if (next.view.phase === 'match_over') setStats(storage.loadStats());
+    setNotice(saved ? null : 'Не удалось сохранить. Повторим');
     return { ok: true, session: next };
   }, []);
 
@@ -176,10 +184,7 @@ export function useGame({ paused }: { paused: boolean }) {
     const next = commit(engine.next(s.state));
     if (next && next.view.phase === 'match_over' && next.view.kind === 'standard') {
       const result = next.view.result!;
-      const facts = archiveMatch(next.state, next.view, next.meta);
-      const updated = recordResult(storage.loadStats(), next.view.match_id, result.outcome, facts, next.view.opponent);
-      storage.saveStats(updated);
-      setStats(updated);
+      setStats(storage.loadStats());
       track('match_completed', {
         duration_ms: Date.now() - next.meta.startedAt,
         result: result.outcome,
@@ -267,7 +272,10 @@ export function useGame({ paused }: { paused: boolean }) {
 
   const retrySave = useCallback(() => {
     const s = sessionRef.current;
-    if (s) setNotice(persist(s) ? null : 'Не удалось сохранить. Повторим');
+    if (!s) return;
+    const saved = persist(s);
+    setNotice(saved ? null : 'Не удалось сохранить. Повторим');
+    if (saved && s.view.phase === 'match_over') setStats(storage.loadStats());
   }, []);
 
   return {

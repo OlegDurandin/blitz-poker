@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { tableEngine } from '../engine/engine';
 import type { Opponent, PlayerAction, TableEngineResult, TableView } from '../engine/types';
 import { accountKey, queueLocal } from '../profile/api';
+import { tableMeetings } from './rivalry';
+import { recordTableMeetings, storage } from './storage';
 import { botName } from './opponents';
 import { prefersReducedMotion } from './motion';
 import { recordTable, recordTableAbandon, tableStorage, type SavedTable, type TableStats } from './tableStorage';
@@ -24,7 +26,14 @@ function persist(s: TableSession): boolean {
     const r = s.view.result;
     const place = r.places[s.view.me];
     const outcome = place === 1 ? (r.places.filter(p => p === 1).length > 1 ? 'draw' : 'win') : 'loss';
-    if (!queueLocal({ match_id: s.view.table_id, mode: 'table', outcome, final_stack: r.final_stacks[s.view.me], hands_played: r.hands_played, hands_won: r.hands_won[s.view.me], opponents: s.view.seats.flatMap(seat => seat.type === 'bot' ? [botName(seat.opponent)] : []) }, s.meta.profileOwner)) {
+    const meetings = tableMeetings(s.view);
+    const stats = storage.loadStats();
+    const updated = recordTableMeetings(stats, s.view.table_id, meetings);
+    if (updated !== stats && !storage.saveStats(updated)) {
+      tableStorage.save({ state: s.state, meta: s.meta });
+      return false;
+    }
+    if (!queueLocal({ match_id: s.view.table_id, mode: meetings.length === 1 ? 'solo' : 'table', bot_results: meetings, outcome, final_stack: r.final_stacks[s.view.me], hands_played: r.hands_played, hands_won: r.hands_won[s.view.me], opponents: s.view.seats.flatMap(seat => seat.type === 'bot' ? [botName(seat.opponent)] : []) }, s.meta.profileOwner)) {
       tableStorage.save({ state: s.state, meta: s.meta });
       return false;
     }

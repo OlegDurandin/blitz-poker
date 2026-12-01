@@ -3118,3 +3118,58 @@ button.home-profile { background: transparent; color: inherit; border: 0; font: 
 .challenges-home-entry { border: 1px solid #486658; border-radius: 18px; overflow: hidden; background: #192e28; }
 .challenges-home-entry .challenges-home-card { border: 0; border-radius: 0; width: 100%; }
 .challenges-home-entry .challenges-continue { border-radius: 0; border-top: 1px solid #486658; color: #d9bd80; }
+
+/* Opponent scouting card */
+.persona-heading, .persona-id { display: flex; align-items: center; gap: .65rem; }
+.persona-heading { justify-content: space-between; }
+.persona-heading .btn { font-size: 1.4rem; }
+.persona-roster { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin: .65rem 0; }
+.persona-roster button { min-width: 0; display: grid; justify-items: center; gap: .3rem; padding: .5rem 0; border: 1px solid transparent; border-radius: .75rem; background: none; color: var(--text-secondary); font: inherit; font-size: .79rem; cursor: pointer; }
+.persona-roster button[aria-pressed=true] { border-color: var(--action-primary); color: var(--text-primary); background: var(--bg-surface); }
+.persona-roster .bot-avatar { width: 32px; height: 32px; }
+.persona-card, .persona-record, .opponent-review { border: 1px solid var(--border); border-radius: 14px; padding: .85rem; text-align: left; }
+.persona-id .bot-avatar { width: 42px; height: 42px; }
+.persona-id .difficulty { margin-left: auto; }
+.persona-id h3, .persona-record h3 { font-size: 1rem; }
+.persona-id span, .persona-card p, .persona-record p, .persona-method, .opponent-review p { font-size: .85rem; line-height: 1.45; color: var(--text-secondary); }
+.persona-card p, .persona-record p, .opponent-review p { margin: .55rem 0; }
+.persona-scales { display: grid; gap: .3rem; margin: .7rem 0; }
+.persona-scales div, .opponent-review dl div { display: flex; justify-content: space-between; gap: .35rem; font-size: .85rem; }
+.persona-scales dd { display: flex; align-items: center; justify-content: end; gap: .4rem; font-variant-numeric: tabular-nums; }
+.persona-scales meter { width: clamp(32px, 12vw, 82px); }
+.persona-traits dt { margin-top: .65rem; font-size: .78rem; color: var(--text-secondary); }
+.persona-traits dd { font-size: .9rem; line-height: 1.4; }
+.persona-record { margin: .75rem 0; }
+.persona-record .segmented { margin-top: .5rem; }
+.persona-choose { position: sticky; bottom: 0; }
+.rivalry-recent { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; list-style: none; }
+.rivalry-recent li { padding: .22rem .4rem; border-radius: 5px; background: #243248; font-size: .73rem; }
+.rivalry-win { color: #8de0b0; } .rivalry-loss { color: #ffa8a8; }
+.opponent-review summary, .persona-method summary { cursor: pointer; }
+.opponent-review dl { display: grid; gap: .3rem; }
+.opponent-speech { margin: .35rem auto; max-width: 32rem; padding: .35rem .7rem; border-inline-start: 2px solid #6f9cba; border-radius: 4px; background: #192b3e; font-size: .85rem; color: #d3e2ef; pointer-events: none; line-height: 1.4; }
+
+.rival-series { display: grid; gap: .45rem; }
+.rival-series-row, .rival-model-heading { display: flex; align-items: center; gap: .75rem; }
+.rival-series-row { width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.rival-series-row > span:nth-child(2) { flex: 1; }
+.rival-series-row small { display: block; margin-top: .2rem; color: var(--text-secondary); }
+.rival-series .bot-avatar, .rival-model .bot-avatar { width: 36px; height: 36px; flex: none; }
+.rival-model p { line-height: 1.45; }
+.rival-model small { color: var(--text-secondary); }
+
+.vk-welcome { max-width: 32rem; margin-inline: auto; }
+.vk-welcome p { line-height: 1.5; }
+.vk-welcome .btn { margin-block: 4px; }
+.vk-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.vk-links a { color: inherit; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
+/* VK shrinks the viewport for its top banner. Keep a non-interactive gutter
+   even when the history scrolls. */
+.stats--vk-banner {
+  margin-top: 24px;
+  max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.vk-welcome.home { padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); gap: 16px; }
+.vk-profile-choice { display: flex; gap: 12px; align-items: center; min-height: 48px; }
+.vk-profile-choice input { flex: 0 0 20px; height: 20px; }

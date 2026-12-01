@@ -1,3 +1,6 @@
+import { beatenCount, COLLECTION_AWARD } from '../game/rivalAwards';
+import { useRef } from 'react';
+import { platform } from '../platform';
 import { BotAvatar } from '../components/icons';
 import { plural } from '../game/format';
 import { OPPONENTS, botName } from '../game/opponents';
@@ -33,10 +36,12 @@ export function finishedHands(m: ArchivedMatch): number {
 }
 
 export function Stats({ stats, matches, skipped, onBack, onOpenMatch }: Props) {
-  useScrollMemory('stats');
+  const scroll = useRef<HTMLElement>(null);
+  const withBanner = platform.name === 'vk' && import.meta.env.VITE_VK_BANNER_ADS === '1';
+  useScrollMemory('stats', withBanner ? scroll : undefined);
   const rate = winRate(stats);
   return (
-    <main className="history stats">
+    <main ref={scroll} className={withBanner ? 'history stats stats--vk-banner' : 'history stats'}>
       <header className="screen-header">
         <button className="btn btn--ghost btn--small" onClick={onBack} aria-label="Назад">
           ← Назад
@@ -94,12 +99,13 @@ export function Stats({ stats, matches, skipped, onBack, onOpenMatch }: Props) {
       {OPPONENTS.some((o) => stats.byOpponent[o.id]) && (
         <>
           <h2 className="stats__heading">По соперникам</h2>
+          <p className="stats__note">{beatenCount(stats.byOpponent) === 5 && '✓ '}{COLLECTION_AWARD} · {beatenCount(stats.byOpponent)} / 5</p>
           <ul className="stats-card vs-list">
             {OPPONENTS.filter((o) => stats.byOpponent[o.id]).map((o) => {
               const r = stats.byOpponent[o.id]!;
               return (
                 <li key={o.id} className="vs-list__row">
-                  <BotAvatar color={o.color} />
+                  <BotAvatar opponent={o.id} />
                   <span className="vs-list__name">
                     {o.name}
                     <span className="history__sub">{o.style}</span>

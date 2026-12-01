@@ -28,6 +28,8 @@ fn row(n: u64, o: &str, now: u64) -> ResultRow {
         hands_won: 2,
         participant_hands: None,
         best_hand: None,
+        bot_results: vec![],
+        played_ms: None,
         opponents: vec!["Соперник".into()],
         xp: 0,
         xp_limited: false,
@@ -41,6 +43,8 @@ fn report(id: &str) -> LocalReport {
         final_stack: 700,
         hands_played: 8,
         hands_won: 4,
+        bot_results: vec![],
+        played_ms: None,
         opponents: vec!["Бот Алекс".into()],
     }
 }
@@ -103,12 +107,16 @@ fn local_duplicates_caps_utc_day_and_platform_isolation() {
         let r = local(&s.conn, &p, &report(&format!("local{n:04}")), 0, &s.rewards).unwrap();
         sum += r["xp"].as_u64().unwrap();
     }
-    assert_eq!(sum, 100);
+    assert_eq!(sum, 0);
+    assert_eq!(
+        profile(&s.conn, &p, "all", 0).unwrap()["achievements"],
+        json!([])
+    );
     let same = local(&s.conn, &p, &report("local0000"), 86_400_000, &s.rewards).unwrap();
     assert_eq!(same["finished_ms"], 0);
-    assert_eq!(same["xp"], 15);
+    assert_eq!(same["xp"], 0);
     let next = local(&s.conn, &p, &report("next-day"), 86_400_000, &s.rewards).unwrap();
-    assert_eq!(next["xp"], 15);
+    assert_eq!(next["xp"], 0);
     assert!(
         detail(&s.conn, &tg_id, same["event_id"].as_str().unwrap())
             .unwrap()
@@ -130,7 +138,7 @@ fn local_duplicates_caps_utc_day_and_platform_isolation() {
     }
     assert_eq!(
         profile(&s.conn, &p, "all", 0).unwrap()["progress"]["xp_total"],
-        400
+        300
     );
     assert_eq!(
         stats(&s.conn, &vk_id, "all", "local").unwrap()["all"]["matches_played"],
@@ -293,7 +301,7 @@ fn migration_preserves_v2_rooms_and_does_not_reward_old_results() {
         let s = Store::open(path).unwrap();
         let v = profile(&s.conn, &who(1), "all", 4).unwrap();
         assert_eq!(v["player_id"], id);
-        assert_eq!(v["progress"]["xp_total"], 15);
+        assert_eq!(v["progress"]["xp_total"], 0);
     }
     std::fs::remove_file(path).unwrap();
 }
@@ -340,4 +348,139 @@ fn reward_configuration_validates_without_mutating_process_environment() {
         "disabled rewards do not emit task-budget warnings"
     );
     assert!(Rewards::from_lookup(|_| Err("invalid UTF-8".into())).is_err());
+}
+
+#[test]
+fn actual_opponent_history_survives_retries_old_rows_and_mixed_tables() {
+    let store = Store::open(":memory:").unwrap();
+    let c = &store.conn;
+    let id = identity(c, &who(60), 0).unwrap().unwrap();
+    for (i, outcome) in ["win", "win", "draw", "loss", "win", "loss", "loss"]
+        .iter()
+        .enumerate()
+    {
+        let mut r = row(i as u64, outcome, i as u64);
+        r.mode = "solo".into();
+        r.human_count = 1;
+        r.bot_count = 1;
+        r.opponents = vec!["Бот Alex".into()];
+        assert!(insert(c, &id, r.clone(), Value::Null, &store.rewards).unwrap());
+        assert!(!insert(c, &id, r, Value::Null, &store.rewards).unwrap());
+    }
+    let mut group = row(10, "loss", 10);
+    group.mode = "table".into();
+    group.bot_count = 2;
+    group.bot_results = vec![
+        BotMeeting {
+            opponent: Opponent::Alex,
+            outcome: MatchOutcome::Draw,
+        },
+        BotMeeting {
+            opponent: Opponent::Station,
+            outcome: MatchOutcome::Win,
+        },
+    ];
+    insert(c, &id, group, Value::Null, &store.rewards).unwrap();
+    let records = rivalries(c, &id, "all").unwrap();
+    assert_eq!(
+        records["alex"],
+        json!({"win":3,"loss":3,"draw":2,
+        "timeline":{"tracked":8,"best":2,"current":0,"recent":["loss","win","loss","loss","draw"]}})
+    );
+    assert_eq!(records["station"]["timeline"]["current"], 1);
+    assert_eq!(rivalries(c, &id, "local").unwrap(), json!({}));
+    assert_eq!(rivalries(c, "other-account", "all").unwrap(), json!({}));
+}
+
+#[test]
+fn offline_tables_track_each_bot_in_play_order() {
+    let s = Store::open(":memory:").unwrap();
+    let p = who(61);
+    let mut group = report("local-table");
+    group.mode = "table".into();
+    group.played_ms = Some(10);
+    group.opponents.push("Бот Тихон".into());
+    group.bot_results = vec![
+        BotMeeting {
+            opponent: Opponent::Alex,
+            outcome: MatchOutcome::Loss,
+        },
+        BotMeeting {
+            opponent: Opponent::Tight,
+            outcome: MatchOutcome::Win,
+        },
+    ];
+    assert!(!group.valid());
+    group.outcome = "loss".into();
+    assert!(group.valid());
+    local(&s.conn, &p, &report("later-solo"), 20, &s.rewards).unwrap();
+    for now in [30, 40] {
+        let row = local(&s.conn, &p, &group, now, &s.rewards).unwrap();
+        assert_eq!(row["finished_ms"], 30);
+    }
+    let profile = profile(&s.conn, &p, "all", 41).unwrap();
+    let records = &profile["rivalries"];
+    assert_eq!(
+        records["alex"]["timeline"]["recent"],
+        json!(["loss", "win"])
+    );
+    assert_eq!(records["tight"]["win"], 1);
+}
+
+#[test]
+fn rival_trophies_survive_retries_and_backfill_only_identifiable_winners() {
+    let store = Store::open(":memory:").unwrap();
+    let c = &store.conn;
+    let id = identity(c, &who(71), 0).unwrap().unwrap();
+    for (i, label) in ["Бот Алекс", "Бот Сэм", "Бот Пикси", "Бот Тихон", "Бот Рекс"]
+        .into_iter()
+        .enumerate()
+    {
+        let mut r = row(i as u64, "win", 10 + i as u64);
+        r.mode = "solo".into();
+        r.human_count = 1;
+        r.bot_count = 1;
+        r.opponents = vec![label.into()];
+        assert!(insert(c, &id, r.clone(), Value::Null, &store.rewards).unwrap());
+        assert!(!insert(c, &id, r, Value::Null, &store.rewards).unwrap());
+    }
+    let before = profile(c, &who(71), "all", 100).unwrap()["achievements"].clone();
+    assert_eq!(
+        before
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|a| a["key"].as_str().unwrap().starts_with("beat_"))
+            .count(),
+        5
+    );
+    assert!(
+        before
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["key"] == "rival_collection" && a["unlocked_at"] == 14)
+    );
+
+    let mut unknown = row(72, "win", 50);
+    unknown.mode = "table".into();
+    unknown.human_count = 1;
+    unknown.bot_count = 2;
+    unknown.opponents = vec!["Бот Алекс".into(), "Бот Рекс".into()];
+    let other = identity(c, &who(72), 0).unwrap().unwrap();
+    insert(c, &other, unknown, Value::Null, &store.rewards).unwrap();
+    c.execute("DELETE FROM player_achievements WHERE player_id=?1 AND (key GLOB 'beat_*' OR key='rival_collection')",[&id]).unwrap();
+    backfill_rival_awards(c).unwrap();
+    backfill_rival_awards(c).unwrap();
+    assert_eq!(
+        before,
+        profile(c, &who(71), "all", 100).unwrap()["achievements"]
+    );
+    assert!(
+        !profile(c, &who(72), "all", 100).unwrap()["achievements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["key"].as_str().unwrap().starts_with("beat_"))
+    );
 }

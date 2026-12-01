@@ -1,5 +1,6 @@
 import { PlayingCard } from '../components/PlayingCard';
-import type { HandRecord } from '../engine/types';
+import type { HandRecord, Opponent } from '../engine/types';
+import { OpponentReview } from '../components/OpponentReview';
 import { STREET_NAME, signed } from '../game/format';
 import { useScrollMemory } from '../game/scroll';
 
@@ -9,6 +10,7 @@ interface Props {
   subtitle?: string;
   hands: HandRecord[];
   botName: string;
+  reviewOpponent?: Opponent;
   onBack: () => void;
   onOpen: (hand: HandRecord) => void;
 }
@@ -23,7 +25,7 @@ function winnerLine(h: HandRecord, bot: string): string {
 }
 
 /** Factual list of a match's hands (spec S06): no evaluative advice. */
-export function History({ title, subtitle, hands, botName, onBack, onOpen }: Props) {
+export function History({ title, subtitle, hands, botName, reviewOpponent, onBack, onOpen }: Props) {
   useScrollMemory(`hands:${title}:${subtitle ?? ''}`);
   return (
     <main className="history">
@@ -36,6 +38,7 @@ export function History({ title, subtitle, hands, botName, onBack, onOpen }: Pro
           {subtitle && <p className="screen-header__subtitle">{subtitle}</p>}
         </div>
       </header>
+      {reviewOpponent && <OpponentReview hands={hands} opponent={reviewOpponent} seat="bot" />}
       {hands.length === 0 ? (
         <p className="history__empty">В этом матче не сыграно ни одной раздачи.</p>
       ) : (

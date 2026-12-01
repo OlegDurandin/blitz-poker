@@ -6,7 +6,7 @@ use crate::{
     room::{Profile, Room},
     table_room::{TableRoom, TableSeat},
 };
-use poker_core::{MatchOutcome, Phase};
+use poker_core::{MatchOutcome, Opponent, Phase};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -189,6 +189,12 @@ pub fn player_id(c: &Connection, game: PlayerId) -> rusqlite::Result<Option<Stri
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct BotMeeting {
+    pub opponent: Opponent,
+    pub outcome: MatchOutcome,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ResultRow {
     pub event_id: String,
     pub match_id: String,
@@ -204,6 +210,11 @@ pub struct ResultRow {
     pub participant_hands: Option<u8>,
     pub best_hand: Option<Value>,
     pub opponents: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bot_results: Vec<BotMeeting>,
+    /// Client completion time for ordering offline meetings only. XP uses server time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub played_ms: Option<u64>,
     pub xp: u64,
     pub xp_limited: bool,
 }
@@ -252,6 +263,54 @@ impl Stats {
     }
 }
 
+fn unlock(c: &Connection, id: &str, key: &str, now: u64) -> rusqlite::Result<()> {
+    if c.execute(
+        "INSERT OR IGNORE INTO player_achievements VALUES (?1,?2,?3)",
+        params![id, key, now as i64],
+    )? > 0
+    {
+        enqueue_event(
+            c,
+            &format!("achievement:{id}:{key}"),
+            "achievement_unlocked",
+            json!({"player_id":id,"achievement":key}),
+        )?;
+    }
+    Ok(())
+}
+
+fn award_rivals(
+    c: &Connection,
+    id: &str,
+    meetings: &[BotMeeting],
+    now: u64,
+) -> rusqlite::Result<()> {
+    let wins = meetings.iter().filter(|m| m.outcome == MatchOutcome::Win);
+    let mut won = false;
+    for m in wins {
+        let key = match m.opponent {
+            Opponent::Novice => "beat_novice",
+            Opponent::Station => "beat_station",
+            Opponent::Tight => "beat_tight",
+            Opponent::Alex => "beat_alex",
+            Opponent::Aggressor => "beat_aggressor",
+        };
+        unlock(c, id, key, now)?;
+        won = true;
+    }
+    if won {
+        let count: u32 = c.query_row(
+            "SELECT COUNT(*) FROM player_achievements WHERE player_id=?1 AND key GLOB 'beat_*'",
+            [id],
+            |r| r.get(0),
+        )?;
+        if count as usize == Opponent::ALL.len() {
+            unlock(c, id, "rival_collection", now)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn insert(
     c: &Connection,
     id: &str,
@@ -284,16 +343,18 @@ pub fn insert(
                 0
             }
     };
-    row.xp = crate::daily::award(
-        c,
-        id,
-        &format!("match:{}", row.event_id),
-        row.finished_ms,
-        row.bot_count > 0 || row.source == "local",
-        desired,
-        rewards,
-    )?;
-    row.xp_limited = row.xp < desired;
+    if row.source == "server" {
+        row.xp = crate::daily::award(
+            c,
+            id,
+            &format!("match:{}", row.event_id),
+            row.finished_ms,
+            row.bot_count > 0,
+            desired,
+            rewards,
+        )?;
+        row.xp_limited = row.xp < desired;
+    }
     let mut data = serde_json::to_value(&row).expect("result serializes");
     data["hands"] = history;
     c.execute(
@@ -311,7 +372,11 @@ pub fn insert(
             data.to_string()
         ],
     )?;
-    let stats = stats(c, id, "all", "all")?;
+    // Client-reported outcomes are private history, never evidence for account rewards.
+    if row.source == "local" {
+        return Ok(true);
+    }
+    let stats = stats(c, id, "all", "server")?;
     let all = &stats["all"];
     for (key, yes) in [
         ("first_match", true),
@@ -325,20 +390,19 @@ pub fn insert(
             all["best_win_streak"].as_u64().unwrap_or(0) >= 3,
         ),
     ] {
-        if yes
-            && c.execute(
-                "INSERT OR IGNORE INTO player_achievements VALUES (?1,?2,?3)",
-                params![id, key, row.finished_ms as i64],
-            )? > 0
-        {
-            enqueue_event(
-                c,
-                &format!("achievement:{id}:{key}"),
-                "achievement_unlocked",
-                json!({"player_id":id,"achievement":key}),
-            )?;
+        if yes {
+            unlock(c, id, key, row.finished_ms)?;
         }
     }
+    let legacy = row.mode == "solo" && row.human_count == 1 && row.bot_count == 1;
+    let meetings = if row.bot_results.is_empty() && legacy {
+        legacy_meeting(row.opponents.first().map(String::as_str), &row.outcome)
+            .into_iter()
+            .collect()
+    } else {
+        row.bot_results
+    };
+    award_rivals(c, id, &meetings, row.finished_ms)?;
     let provider: String = c.query_row(
         "SELECT provider FROM platform_identities WHERE player_id=?1 LIMIT 1",
         [id],
@@ -498,6 +562,124 @@ pub fn detail(c: &Connection, id: &str, event: &str) -> rusqlite::Result<Option<
     .optional()
     .map(|s| s.map(|s| serde_json::from_str(&s).expect("stored result")))
 }
+// Older solo rows kept just one bot label. Only accept the exact historical
+// spellings on rows identified by the ledger as a one-human, one-bot match.
+fn solo_bot(label: &str) -> Option<Opponent> {
+    match label {
+        "Бот Novice" | "Бот Пикси" => Some(Opponent::Novice),
+        "Бот Station" | "Бот Сэм" => Some(Opponent::Station),
+        "Бот Tight" | "Бот Тихон" => Some(Opponent::Tight),
+        "Бот Alex" | "Бот Алекс" => Some(Opponent::Alex),
+        "Бот Aggressor" | "Бот Рекс" => Some(Opponent::Aggressor),
+        _ => None,
+    }
+}
+
+fn legacy_meeting(label: Option<&str>, result: &str) -> Option<BotMeeting> {
+    let opponent = solo_bot(label?)?;
+    let outcome = match result {
+        "win" => MatchOutcome::Win,
+        "draw" => MatchOutcome::Draw,
+        "loss" => MatchOutcome::Loss,
+        _ => return None,
+    };
+    Some(BotMeeting { opponent, outcome })
+}
+
+fn stored_meetings(
+    encoded: Option<String>,
+    legacy: Option<String>,
+    result: &str,
+) -> rusqlite::Result<Vec<BotMeeting>> {
+    match encoded {
+        Some(raw) => serde_json::from_str(&raw).map_err(|e| {
+            rusqlite::Error::FromSqlConversionFailure(1, rusqlite::types::Type::Text, Box::new(e))
+        }),
+        None => Ok(legacy_meeting(legacy.as_deref(), result)
+            .into_iter()
+            .collect()),
+    }
+}
+
+/// Backfill only provable wins, in completion order so the collection has the correct date.
+pub fn backfill_rival_awards(c: &Connection) -> rusqlite::Result<()> {
+    let mut q = c.prepare(
+        "SELECT player_id, finished_ms, outcome, json_extract(data,'$.bot_results'),
+        CASE WHEN mode='solo' AND bot_count=1 AND json_extract(data,'$.human_count')=1
+             THEN json_extract(data,'$.opponents[0]') END FROM player_results WHERE bot_count>0 AND source='server'
+        ORDER BY player_id, finished_ms, event_id",
+    )?;
+    let mut rows = q.query([])?;
+    while let Some(row) = rows.next()? {
+        let meetings = stored_meetings(row.get(3)?, row.get(4)?, &row.get::<_, String>(2)?)?;
+        award_rivals(
+            c,
+            &row.get::<_, String>(0)?,
+            &meetings,
+            row.get::<_, i64>(1)? as u64,
+        )?;
+    }
+    Ok(())
+}
+
+#[derive(Default, Serialize)]
+struct Rivalry {
+    win: u64,
+    loss: u64,
+    draw: u64,
+    timeline: Timeline,
+}
+
+#[derive(Default, Serialize)]
+struct Timeline {
+    tracked: u64,
+    current: i64,
+    best: i64,
+    recent: std::collections::VecDeque<String>,
+}
+
+fn rivalries(c: &Connection, id: &str, source: &str) -> rusqlite::Result<Value> {
+    let mut query = c.prepare(
+        "SELECT outcome, json_extract(data,'$.bot_results'),
+            CASE WHEN mode='solo' AND bot_count=1 AND json_extract(data,'$.human_count')=1
+                 THEN json_extract(data,'$.opponents[0]') END
+         FROM player_results WHERE player_id=?1 AND bot_count>0 AND (?2='all' OR source=?2)
+         ORDER BY COALESCE(json_extract(data,'$.played_ms'),finished_ms),event_id",
+    )?;
+    let mut records = std::collections::HashMap::<Opponent, Rivalry>::new();
+    let mut rows = query.query(params![id, source])?;
+    while let Some(row) = rows.next()? {
+        let encoded: Option<String> = row.get(1)?;
+        let legacy: Option<String> = row.get(2)?;
+        let meetings = stored_meetings(encoded, legacy, &row.get::<_, String>(0)?)?;
+        for meeting in meetings {
+            let r = records.entry(meeting.opponent).or_default();
+            let t = &mut r.timeline;
+            match meeting.outcome {
+                MatchOutcome::Win => {
+                    r.win += 1;
+                    t.current = t.current.max(0) + 1;
+                }
+                MatchOutcome::Loss => {
+                    r.loss += 1;
+                    t.current = t.current.min(0) - 1;
+                }
+                MatchOutcome::Draw => {
+                    r.draw += 1;
+                    t.current = 0;
+                }
+            }
+            t.best = t.best.max(t.current);
+            t.tracked += 1;
+            if t.recent.len() == 5 {
+                t.recent.pop_front();
+            }
+            t.recent.push_back(outcome(meeting.outcome));
+        }
+    }
+    Ok(json!(records))
+}
+
 pub fn profile(c: &Connection, p: &Profile, source: &str, now: u64) -> rusqlite::Result<Value> {
     let id = identity(c, p, now)?.expect("authenticated platform player");
     let (created, name, photo): (i64, String, Option<String>) = c.query_row(
@@ -517,7 +699,7 @@ pub fn profile(c: &Connection, p: &Profile, source: &str, now: u64) -> rusqlite:
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(
-        json!({"player_id":id,"display_name":name,"avatar_url":photo,"platform_badge":if p.id.platform()==Platform::Vk {"VK"} else {"TG"},"created_at":created,"progress":level(xp as u64),"statistics":stats(c,&id,"all",source)?,"achievements":achievements,"recent_matches":matches(c,&id,&HistoryQuery{source:Some(source.into()),..Default::default()})?}),
+        json!({"player_id":id,"display_name":name,"avatar_url":photo,"platform_badge":if p.id.platform()==Platform::Vk {"VK"} else {"TG"},"created_at":created,"progress":level(xp as u64),"statistics":stats(c,&id,"all",source)?,"rivalries":rivalries(c,&id,source)?,"achievements":achievements,"recent_matches":matches(c,&id,&HistoryQuery{source:Some(source.into()),..Default::default()})?}),
     )
 }
 
@@ -596,6 +778,8 @@ pub fn room(c: &Connection, r: &Room, now: u64, rewards: &Rewards) -> rusqlite::
                 }
                 .map(|v| json!(v)),
                 opponents: vec![opponent.name.clone()],
+                bot_results: vec![],
+                played_ms: None,
                 xp: 0,
                 xp_limited: false,
             },
@@ -678,6 +862,26 @@ pub fn table(c: &Connection, t: &TableRoom, now: u64, rewards: &Rewards) -> rusq
                             .count() as u8,
                     ),
                     best_hand: r.best_hands[i].map(|v| json!(v)),
+                    played_ms: None,
+                    bot_results: t
+                        .seats
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(j, seat)| {
+                            let TableSeat::Bot { opponent } = seat else {
+                                return None;
+                            };
+                            let outcome = match r.places[i].cmp(&r.places[j]) {
+                                std::cmp::Ordering::Less => MatchOutcome::Win,
+                                std::cmp::Ordering::Equal => MatchOutcome::Draw,
+                                std::cmp::Ordering::Greater => MatchOutcome::Loss,
+                            };
+                            Some(BotMeeting {
+                                opponent: *opponent,
+                                outcome,
+                            })
+                        })
+                        .collect(),
                     opponents: names
                         .iter()
                         .enumerate()
@@ -710,8 +914,35 @@ pub struct LocalReport {
     pub hands_played: u8,
     pub hands_won: u8,
     pub opponents: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bot_results: Vec<BotMeeting>,
+    /// Client completion time for ordering offline meetings only. XP uses server time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub played_ms: Option<u64>,
 }
 impl LocalReport {
+    fn valid_bot_results(&self) -> bool {
+        if self.bot_results.is_empty() {
+            return true; // Older clients sent only display names.
+        }
+        let mut opponents = std::collections::HashSet::new();
+        let mut result = MatchOutcome::Win;
+        if self.bot_results.len() != self.opponents.len() {
+            return false;
+        }
+        for (meeting, name) in self.bot_results.iter().zip(&self.opponents) {
+            if solo_bot(name) != Some(meeting.opponent) || !opponents.insert(meeting.opponent) {
+                return false;
+            }
+            match meeting.outcome {
+                MatchOutcome::Loss => result = MatchOutcome::Loss,
+                MatchOutcome::Draw if result == MatchOutcome::Win => result = MatchOutcome::Draw,
+                _ => {}
+            }
+        }
+        outcome(result) == self.outcome
+    }
+
     pub fn valid(&self) -> bool {
         (8..=64).contains(&self.match_id.len())
             && self
@@ -728,6 +959,7 @@ impl LocalReport {
             } else {
                 (2..=3).contains(&self.opponents.len())
             })
+            && self.valid_bot_results()
             && self.opponents.iter().all(|s| {
                 !s.trim().is_empty() && s.chars().count() <= 40 && !s.chars().any(char::is_control)
             })
@@ -760,6 +992,8 @@ pub fn local(
             participant_hands: None,
             best_hand: None,
             opponents: r.opponents.clone(),
+            bot_results: r.bot_results.clone(),
+            played_ms: r.played_ms.map(|t| t.min(now)),
             xp: 0,
             xp_limited: false,
         },

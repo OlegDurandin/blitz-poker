@@ -154,7 +154,14 @@ pub fn decide(view: &PlayerView, personality: Personality, seed: u64) -> PlayerA
     };
     sanitize(
         legal,
-        policy(view, legal, personality, seed, aggression_frequency(view)),
+        policy(
+            view,
+            legal,
+            personality,
+            seed,
+            aggression_frequency(view),
+            || response_adjustment(view),
+        ),
     )
 }
 
@@ -164,6 +171,7 @@ fn policy(
     personality: Personality,
     seed: u64,
     frequency: f64,
+    replies: impl FnOnce() -> f64,
 ) -> PlayerAction {
     let opponent = match personality {
         Personality::Tutorial => return passive(legal),
@@ -176,8 +184,78 @@ fn policy(
     if view.street == Street::Preflop {
         preflop(view, &s, &st, legal, range, &mut rng)
     } else {
+        let st = adapt_postflop(st, opponent, replies);
         postflop(view, &s, &st, legal, range, &mut rng)
     }
+}
+
+/// Public postflop responses to an outstanding wager in completed hands.
+#[derive(Default)]
+struct BetReplies {
+    hands: u32,
+    faced: u32,
+    folds: u32,
+}
+
+impl BetReplies {
+    fn observe(&mut self, actions: impl Iterator<Item = (Street, ActionKind, u32, bool)>) {
+        let before = self.faced;
+        let mut street = Street::Preflop;
+        let (mut price, mut paid) = (0, 0);
+        for (next, kind, to, target) in actions {
+            if next != street {
+                street = next;
+                (price, paid) = (0, 0);
+            }
+            if street == Street::Preflop || kind == ActionKind::Return {
+                continue;
+            }
+            if target {
+                if price > paid
+                    && matches!(
+                        kind,
+                        ActionKind::Fold | ActionKind::Call | ActionKind::Raise
+                    )
+                {
+                    self.faced += 1;
+                    self.folds += u32::from(kind == ActionKind::Fold);
+                }
+                paid = to;
+            }
+            price = price.max(to);
+        }
+        self.hands += u32::from(self.faced > before);
+    }
+
+    fn adjustment(&self) -> f64 {
+        if self.hands < 3 || self.faced < 4 {
+            return 0.0;
+        }
+        // Neutral prior of six observations. Bound the adjustment in short matches.
+        ((f64::from(self.folds) - 0.4 * f64::from(self.faced)) / (f64::from(self.faced) + 6.0))
+            .clamp(-0.3, 0.3)
+    }
+}
+
+fn response_adjustment(v: &PlayerView) -> f64 {
+    let mut replies = BetReplies::default();
+    for h in &v.history {
+        replies.observe(
+            h.actions
+                .iter()
+                .map(|a| (a.street, a.kind, a.to, a.seat != v.me)),
+        );
+    }
+    replies.adjustment()
+}
+
+fn adapt_postflop(mut st: Style, who: Opponent, observed: impl FnOnce() -> f64) -> Style {
+    if who == Opponent::Alex {
+        let adjustment = observed();
+        st.bluff *= 1.0 + adjustment;
+        st.value *= 1.0 - adjustment;
+    }
+    st
 }
 
 /// The last line of defence: whatever the strategy chose, return something

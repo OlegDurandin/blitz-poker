@@ -1,3 +1,5 @@
+import type { Opponent } from '../engine/types';
+import { opponentInfo } from '../game/opponents';
 // Inline SVG icons. Decorative unless a label is passed.
 
 export function SpadeLogo({ size = 32 }: { size?: number }) {
@@ -36,18 +38,34 @@ export function HeroSpade() {
   );
 }
 
-/** Deliberately non-human avatar so it never reads as a real VK user. */
-/** `color` tints the ring and the antenna light per opponent. */
-export function BotAvatar({ color = '#6A95FF' }: { color?: string }) {
+/** The same silhouettes appear at the table, in the picker and in history. */
+export function BotAvatar({ opponent }: { opponent: Opponent }) {
+  const { color } = opponentInfo(opponent);
   return (
     <svg className="bot-avatar" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="24" r="23" fill="#23395A" stroke={color} strokeWidth="2" />
-      <rect x="13" y="16" width="22" height="17" rx="6" fill="#C3CFDA" />
-      <circle cx="19.5" cy="24.5" r="2.6" fill="#101827" />
-      <circle cx="28.5" cy="24.5" r="2.6" fill="#101827" />
-      <path d="M24 16v-5" stroke="#C3CFDA" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="24" cy="10" r="2.4" fill={color} />
-      <rect x="18" y="29" width="12" height="2" rx="1" fill="#101827" />
+      <circle cx="24" cy="24" r="23" fill="#192b3e" stroke={color} strokeWidth="2" />
+      <path d="M10 44q1-10 14-10t14 10" fill={color} opacity=".7" />
+      <rect x="10" y="13" width="28" height="22" rx={opponent === 'aggressor' ? 5 : 10} fill={color} />
+      <rect x="13" y="18" width="22" height="12" rx="5" fill="#142537" />
+      {opponent === 'novice' && <g fill="#e1fff1">
+        <path d="m18 13-3-5m13 5 4-6" stroke={color} strokeWidth="2" />
+        <circle cx="19" cy="23" r="3" /><circle cx="29" cy="23" r="3" />
+        <path d="M21 27q3 3 6 0" fill="none" stroke="#e1fff1" />
+      </g>}
+      {opponent === 'station' && <g stroke={color} strokeWidth="2" fill="none">
+        <path d="M10 20v8M38 20v8M17 25q2-4 5 0m4 0q2-4 5 0" />
+        <path d="M16 12q5-7 12-4l4 4" fill={color} />
+      </g>}
+      {opponent === 'tight' && <g stroke={color} strokeWidth="2.5" strokeLinecap="round">
+        <path d="m16 24 6 1m5 0 5-2" /><path d="m12 16 6-7 12-1 6 7" fill="#394e67" />
+      </g>}
+      {opponent === 'alex' && <g stroke={color} strokeWidth="1.7" fill="none">
+        <circle cx="19" cy="24" r="3.5" /><circle cx="29" cy="24" r="3.5" />
+        <path d="M22 23h4m-2-10V8" /><circle cx="24" cy="7" r="2" fill={color} />
+      </g>}
+      {opponent === 'aggressor' && <g fill={color}>
+        <path d="m12 16-2-7 9 5m10 0 9-5-2 8M15 21l8 3-6 2zm18 0-8 3 6 2z" />
+      </g>}
     </svg>
   );
 }

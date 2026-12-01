@@ -1,3 +1,4 @@
+import type { Opponent } from '../engine/types';
 import type { ReactNode } from 'react';
 import { BotAvatar } from './icons';
 import { Stack } from './TableParts';
@@ -5,7 +6,7 @@ import { Stack } from './TableParts';
 export interface SeatViewProps {
   name: string;
   photo?: string | null;
-  botColor?: string;
+  bot?: Opponent;
   stack?: number;
   gain?: number;
   active?: boolean;
@@ -46,7 +47,7 @@ export function SeatView(p: SeatViewProps) {
       {p.mine && (playing || p.cards) && <div className="seat-view__cards seat-view__cards--mine">{p.cards}</div>}
       <div className="seat-view__plate">
         <div className="seat-view__avatar" aria-hidden="true">
-          {p.photo ? <img src={p.photo} alt="" /> : p.botColor ? <BotAvatar color={p.botColor} /> : <span>{p.mine ? 'Я' : p.name.slice(0, 1).toUpperCase()}</span>}
+          {p.photo ? <img src={p.photo} alt="" /> : p.bot ? <BotAvatar opponent={p.bot} /> : <span>{p.mine ? 'Я' : p.name.slice(0, 1).toUpperCase()}</span>}
           {p.winner && <span className="seat-view__crown">★</span>}
         </div>
         <div className="seat-view__info">

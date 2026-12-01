@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { platform, type PlatformUser } from '../platform';
 import { FeedbackSettings } from '../components/FeedbackSettings';
+import { chooseVk } from '../platform/vkConsent';
+import { VkContacts } from '../platform/VkAccess';
 import { Dialog } from '../components/Dialog';
 import { BotAvatar, QuickPlayIcon, SpadeLogo } from '../components/icons';
 import { Difficulty } from '../components/OpponentPicker';
@@ -20,6 +22,7 @@ interface Props {
   onRestart: () => void;
   onContinueTutorial: () => void;
   onSkipTutorial: () => void;
+  onTutorial?: () => void;
   onRules: () => void;
   onStats: () => void;
   onProfile?: () => void;
@@ -57,7 +60,7 @@ export function Home(p: Props) {
       </div>
 
       <section className="home-feature" aria-label="Игра за общим столом">
-        <span className="home-feature__badge">{p.onFriends ? 'VK + Telegram' : 'Вы и боты'}</span>
+        <span className="home-feature__badge">{p.onFriends ? (platform.name === 'telegram' ? 'VK + Telegram' : 'Закрытый стол') : 'Вы и боты'}</span>
         <div className="home-table-art" aria-hidden="true">
           <div className="home-table-art__backdrop" />
           <span className="home-table-art__guest home-table-art__guest--left"><PlayerSilhouette color="#6aa9ff" /></span>
@@ -91,6 +94,7 @@ export function Home(p: Props) {
       {modes && <Dialog title="Режимы игры" onClose={() => setModes(false)}>
         <h2 className="surface__title">Режимы игры</h2>
         <div className="home__actions">
+          {p.onTutorial && <button className="btn btn--secondary btn--block" onClick={() => { setModes(false); p.onTutorial?.(); }}>Учебная раздача</button>}
           <OpponentRow id={p.opponent} onClick={() => { setModes(false); p.onPickOpponent(); }} />
           {p.onFriends && <button className="btn btn--primary btn--block" onClick={() => { setModes(false); p.onFriends?.(); }}>Новый стол с друзьями</button>}
           <button className="btn btn--secondary btn--block" onClick={() => { setModes(false); p.onTable(); }}>{p.hasSavedTable ? 'Продолжить стол с ботами' : 'Стол с ботами · 2–4 места'}</button>
@@ -101,7 +105,8 @@ export function Home(p: Props) {
         </div>
       </Dialog>}
 
-      {settings && <Dialog title="Настройки" onClose={() => setSettings(false)}><h2 className="surface__title">Настройки</h2><FeedbackSettings /><button className="btn btn--primary btn--block" onClick={() => setSettings(false)}>Готово</button></Dialog>}
+      {settings && <Dialog title="Настройки" onClose={() => setSettings(false)}><h2 className="surface__title">Настройки</h2><FeedbackSettings />{platform.name === 'vk' && <button className="btn btn--ghost btn--block" onClick={() => { chooseVk('review'); location.reload(); }}>Данные аккаунта и согласие</button>}<button className="btn btn--primary btn--block" onClick={() => setSettings(false)}>Готово</button></Dialog>}
+      {platform.name === 'vk' && <VkContacts />}
       <p className="home__legal">
         Только для развлечения: фишки виртуальные, не покупаются и не выводятся.
       </p>
@@ -113,7 +118,7 @@ function OpponentRow({ id, onClick }: { id: Opponent; onClick: () => void }) {
   const o = opponentInfo(id);
   return (
     <button className="opponent-row" onClick={onClick} aria-label={`Соперник: ${o.name}, ${o.style}. Сменить соперника`}>
-      <BotAvatar color={o.color} />
+      <BotAvatar opponent={o.id} />
       <span className="opponent-row__body">
         <span className="opponent-row__label">Соперник</span>
         <span className="opponent-row__name">{o.name}</span>

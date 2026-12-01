@@ -154,7 +154,7 @@ export function Replay({ hand, opponent, load, onClose }: Props) {
           )}
         </div>
         <div className="seat__plate">
-          <BotAvatar color={opponentInfo(opponent).color} />
+          <BotAvatar opponent={opponentInfo(opponent).id} />
           <div>
             <div className="seat__name">
               {bot}

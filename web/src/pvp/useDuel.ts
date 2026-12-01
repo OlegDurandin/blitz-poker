@@ -123,7 +123,8 @@ export function useDuel(active: boolean) {
     void platform.getUser().catch(() => null).then((user) => {
       if (stopped) return;
       const dev = devUserId();
-      const me = user ?? { name: dev ? `Игрок ${dev}` : guest.name() || 'Игрок', photo: null };
+      const fallbackName = platform.name === 'browser' ? guest.name() : null;
+      const me = user ?? { name: dev ? `Игрок ${dev}` : fallbackName || 'Игрок', photo: null };
       const c = new DuelConnection(PVP_URL!, me, {
         onMessage,
         onState: (s, error) => {

@@ -1,3 +1,5 @@
+import { OpponentSpeech } from '../components/OpponentSpeech';
+import { speechEvent } from '../game/opponentSpeech';
 import { useState } from 'react';
 import { HandHistory } from '../components/HandHistory';
 import { SeatView, TableArena } from '../components/SeatView';
@@ -8,7 +10,7 @@ import { BetChip } from '../components/TableParts';
 import type { ActionRecord, PlayerAction, PlayerView, Seat } from '../engine/types';
 import { STREET_NAME, describeHand, actionLabel } from '../game/format';
 import { showdownMarks, showdownReason, type Focus } from '../game/showdown';
-import { botName, opponentInfo } from '../game/opponents';
+import { botName } from '../game/opponents';
 import { streetFor, useRunoutReveal } from '../game/runout';
 import type { TutorialStep } from '../game/storage';
 
@@ -104,7 +106,7 @@ export function Table(props: Props) {
     const active = view.phase === 'in_hand' && view.to_act === seat;
     const cards = mine ? view.hole : opponentCards;
     return <SeatView name={mine ? 'Вы' : bot} mine={mine} photo={!mine ? duel?.photo : undefined}
-      botColor={!mine && !duel ? opponentInfo(view.opponent).color : undefined}
+      bot={!mine && !duel ? view.opponent : undefined}
       stack={stacks[index]} gain={settled ? outcome!.net[index] : 0} active={active} folded={folded}
       allIn={view.phase === 'in_hand' && !folded && stacks[index] === 0}
       disconnected={duel?.offline || (!mine && duel ? !duel.connected : false)}
@@ -148,6 +150,7 @@ export function Table(props: Props) {
         </div>
         <div className="felt__street">{settled ? (outcome?.by_fold ? 'Раздача завершена' : 'Вскрытие') : STREET_NAME[reveal.revealing ? streetFor(reveal.visible) : view.street]}</div>
       </TableArena>
+      <OpponentSpeech event={speechEvent(view, settled)} />
       {settled && outcome && <HandHistory actions={view.actions.map(a => ({ ...a, name: a.seat === 'human' ? 'Вы' : bot }))} />}
 
       {hint && (

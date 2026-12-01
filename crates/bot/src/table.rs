@@ -12,9 +12,9 @@
 //!   every extra opponent.
 
 use super::{
-    ITERATIONS, Personality, Read, Situation, Style, all_in, observed_aggression, p, passive,
-    play_postflop, policy, preflop_equity, push_share, raise_to, sanitize, strong_draw, style,
-    top_share,
+    BetReplies, ITERATIONS, Personality, Read, Situation, Style, adapt_postflop, all_in,
+    observed_aggression, p, passive, play_postflop, policy, preflop_equity, push_share, raise_to,
+    sanitize, strong_draw, style, top_share,
 };
 use poker_core::card::full_deck;
 use poker_core::rng::Rng;
@@ -47,6 +47,7 @@ pub fn decide_table(view: &TableView, opponent: Opponent, seed: u64) -> PlayerAc
             Personality::Standard(opponent),
             seed,
             aggression_frequency(view, opp),
+            || response_adjustment(view, opp),
         );
         return sanitize(legal, action);
     }
@@ -56,6 +57,14 @@ pub fn decide_table(view: &TableView, opponent: Opponent, seed: u64) -> PlayerAc
     let action = if view.street == Street::Preflop {
         preflop(view, hole, &spot, &st, legal, &mut rng)
     } else {
+        let st = adapt_postflop(st, opponent, || {
+            // A multiway bluff must get past every remaining opponent.
+            spot.opponents
+                .iter()
+                .map(|&seat| response_adjustment(view, seat))
+                .reduce(f64::min)
+                .unwrap_or_default()
+        });
         postflop(view, hole, &spot, &st, legal, &mut rng)
     };
     sanitize(legal, action)
@@ -240,6 +249,18 @@ fn aggression_frequency(v: &TableView, seat: usize) -> f64 {
             .filter(|a| a.seat == seat)
             .map(|a| a.kind),
     )
+}
+
+fn response_adjustment(v: &TableView, seat: usize) -> f64 {
+    let mut replies = BetReplies::default();
+    for hand in &v.history {
+        replies.observe(
+            hand.actions
+                .iter()
+                .map(|a| (a.street, a.kind, a.to, a.seat == seat)),
+        );
+    }
+    replies.adjustment()
 }
 
 /// Equity against several players, each holding a hand from the top

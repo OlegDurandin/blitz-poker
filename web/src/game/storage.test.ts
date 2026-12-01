@@ -82,6 +82,17 @@ function archived(id: string, endedAt: number): ArchivedMatch {
 }
 
 describe('stats', () => {
+  it('reconstructs a legacy rivalry only when the archived results reconcile', () => {
+    const old = parseStats(JSON.stringify({ byOpponent: { alex: { win: 1, loss: 1, draw: 0 } } }));
+    storage.saveStats(old);
+    storage.saveArchived({ ...archived('first', 10), outcome: 'loss' });
+    expect(storage.loadStats().byOpponent.alex?.timeline).toBeUndefined();
+    storage.saveArchived(archived('second', 20));
+    storage.saveArchived({ ...archived('abandoned', 30), status: 'abandoned', outcome: null });
+    expect(storage.loadStats().byOpponent.alex?.timeline).toEqual({
+      tracked: 2, best: 1, current: 1, recent: ['loss', 'win'],
+    });
+  });
   it('counts results and win streaks', () => {
     let s = recordResult(EMPTY_STATS, 'a', 'win');
     s = recordResult(s, 'b', 'win');
@@ -138,7 +149,7 @@ describe('opponents', () => {
     let s = recordResult(EMPTY_STATS, 'a', 'win', undefined, 'aggressor');
     s = recordResult(s, 'b', 'loss', undefined, 'aggressor');
     s = recordResult(s, 'c', 'win');
-    expect(s.byOpponent).toEqual({ aggressor: { win: 1, loss: 1, draw: 0 }, alex: { win: 1, loss: 0, draw: 0 } });
+    expect(s.byOpponent).toMatchObject({ aggressor: { win: 1, loss: 1, draw: 0 }, alex: { win: 1, loss: 0, draw: 0 } });
     expect(recordResult(s, 'a', 'win', undefined, 'aggressor')).toBe(s);
   });
 

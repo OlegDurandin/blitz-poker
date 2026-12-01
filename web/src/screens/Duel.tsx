@@ -224,7 +224,7 @@ export function Duel({ duel, inviteRoomId, onOpenInvite, enterCode = false, onEx
         {isGuest && (
           <div className="duel-paste">
             <label className="duel__hint" htmlFor="guest-name">
-              Вы вошли без VK и Telegram: друг увидит это имя
+              Вы играете как гость. Друг увидит это имя
             </label>
             <input
               id="guest-name"

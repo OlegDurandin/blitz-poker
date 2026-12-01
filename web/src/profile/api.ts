@@ -1,15 +1,16 @@
-import type { MatchResult } from '../engine/types';
+import type { BotMeeting, Rivalry } from '../game/rivalry';
+import type { MatchResult, Opponent } from '../engine/types';
 import { platform } from '../platform';
 import { devUserId, PVP_URL } from '../pvp/config';
 
 export type Mode = 'all' | 'solo' | 'duel' | 'table';
 export type Source = 'all' | 'server' | 'local';
-export interface LocalReport { match_id: string; mode: 'solo' | 'table'; outcome: 'win' | 'loss' | 'draw'; final_stack: number; hands_played: number; hands_won: number; opponents: string[] }
+export interface LocalReport { match_id: string; mode: 'solo' | 'table'; outcome: 'win' | 'loss' | 'draw'; final_stack: number; hands_played: number; hands_won: number; opponents: string[]; bot_results?: BotMeeting[]; played_ms?: number }
 export interface MatchRow extends Omit<LocalReport, 'mode'> { event_id: string; mode: Exclude<Mode, 'all'>; source: 'server' | 'local'; finished_ms: number; human_count: number; bot_count: number; xp: number; xp_limited: boolean }
 export interface Stats { matches_played: number; wins: number; losses: number; draws: number; win_rate: number | null; hands_played: number; hands_won: number; current_win_streak: number; best_win_streak: number; best_hand: MatchResult['best_hand'] }
 export interface MatchPage { items: MatchRow[]; next_cursor: string | null }
 export interface Progress { level: number; xp_total: number; xp_current_level: number; xp_to_next_level: number }
-export interface Profile { player_id: string; display_name: string; avatar_url: string | null; platform_badge: string; progress: Progress; statistics: Record<Mode, Stats>; achievements: { key: string; unlocked_at: number }[]; recent_matches: MatchPage }
+export interface Profile { rivalries?: Partial<Record<Opponent, Rivalry>>; player_id: string; display_name: string; avatar_url: string | null; platform_badge: string; progress: Progress; statistics: Record<Mode, Stats>; achievements: { key: string; unlocked_at: number }[]; recent_matches: MatchPage }
 
 /** Queue ownership follows the launch account, never a name or browser/device id. */
 export function accountKey(): string | null {
@@ -32,7 +33,7 @@ let sessionOwner: string | null = null;
 let signing: Promise<void> | null = null;
 async function signIn(): Promise<void> {
   if (!signing) signing = (async () => {
-    if (!PVP_URL || !accountKey()) throw new Error('Откройте профиль через VK или Telegram');
+    if (!PVP_URL || !accountKey()) throw new Error('Откройте игру из своего аккаунта');
     const owner = accountKey();
     const user = await platform.getUser();
     const proof = devUserId() !== null ? { dev_user_id: devUserId() } : platform.authProof();
@@ -45,7 +46,7 @@ async function signIn(): Promise<void> {
   return signing;
 }
 export interface DailyAnalyticsReport { event: 'daily_challenges_viewed' | 'daily_challenges_play_clicked'; event_id: string }
-export async function personal<T>(path: string, report?: LocalReport | DailyAnalyticsReport): Promise<T> {
+export async function personal<T>(path: string, report?: LocalReport | DailyAnalyticsReport | { revision: number; progress: import('../challenges/types').Progress }): Promise<T> {
   const owner = accountKey();
   if (sessionOwner !== owner) session = null;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -79,7 +80,7 @@ export function queueLocal(report: LocalReport, owner: string | null | undefined
   if (!PVP_URL || !owner) return true;
   try {
     const key = `${QUEUE}${encodeURIComponent(owner)}.${report.match_id}`;
-    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ owner, report }));
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ owner, report: { ...report, played_ms: Date.now() } }));
     void syncLocal().catch(() => {});
     return true;
   } catch { return false; }

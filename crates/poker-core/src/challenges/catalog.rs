@@ -2,6 +2,14 @@ use super::*;
 
 /// Data-only catalog; new exercises require no evaluator changes.
 pub fn catalog() -> Vec<Challenge> {
+    let mut all = classic();
+    let rivals: Vec<Challenge> =
+        serde_json::from_str(include_str!("rivals.json")).expect("validated rival catalog");
+    all.extend(rivals);
+    all
+}
+
+fn classic() -> Vec<Challenge> {
     serde_json::from_str(include_str!("catalog.json")).expect("validated embedded catalog")
 }
 
@@ -42,7 +50,8 @@ pub fn daily(day: &str) -> Result<Vec<Challenge>, &'static str> {
         s.wrapping_mul(1099511628211) ^ u64::from(b)
     });
     let mut rng = crate::rng::Rng::new(seed);
-    let mut all = catalog();
+    // Daily v1 keeps the original pool and shuffle, including sessions already started.
+    let mut all = classic();
     rng.shuffle(&mut all);
     let mut result = Vec::new();
     use ChallengeCategory::*;

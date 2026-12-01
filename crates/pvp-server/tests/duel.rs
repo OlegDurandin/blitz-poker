@@ -1066,7 +1066,7 @@ async fn personal_progress_is_private_idempotent_and_survives_restart() {
     let report = json!({"match_id":"local-0001","mode":"solo","outcome":"win","final_stack":700,"hands_played":8,"hands_won":4,"opponents":["Бот Алекс"]});
     let (status, first) = post(s.addr, "/api/me/local-results", &report, Some(token)).await;
     assert_eq!(status, 200);
-    assert_eq!(first["xp"], 15);
+    assert_eq!(first["xp"], 0);
     assert_eq!(
         post(s.addr, "/api/me/local-results", &report, Some(token))
             .await
@@ -1113,7 +1113,7 @@ async fn personal_progress_is_private_idempotent_and_survives_restart() {
     );
     let (_, p) = get(s.addr, "/api/me/profile", Some(token)).await;
     assert_eq!(p["statistics"]["all"]["matches_played"], 1);
-    assert_eq!(p["progress"]["xp_total"], 15);
+    assert_eq!(p["progress"]["xp_total"], 0);
     s.stop();
     let s = start(db).await;
     assert_eq!(get(s.addr, "/api/me/profile", Some(token)).await.0, 401);
@@ -1127,7 +1127,7 @@ async fn personal_progress_is_private_idempotent_and_survives_restart() {
     let (_, p2) = get(s.addr, "/api/me/profile", a["session"].as_str()).await;
     assert_eq!(p2["player_id"], p["player_id"]);
     assert_eq!(p2["display_name"], "Новое имя");
-    assert_eq!(p2["progress"]["xp_total"], 15);
+    assert_eq!(p2["progress"]["xp_total"], 0);
     s.stop();
     std::fs::remove_file(db).unwrap();
 }
@@ -1380,5 +1380,45 @@ async fn daily_analytics_auth_allowlist_and_payload_limits_never_change_xp() {
     let (_, p) = get(s.addr, "/api/me/profile", Some(&host.session)).await;
     assert_eq!(p["progress"]["xp_total"], 0);
     assert_eq!(p["statistics"]["all"]["matches_played"], 0);
+    s.stop();
+}
+
+#[tokio::test]
+async fn training_is_account_scoped_and_stale_device_writes_return_the_latest_revision() {
+    let s = start(":memory:").await;
+    let path = "/api/me/training";
+    let (_, a) = post(
+        s.addr,
+        "/api/auth",
+        &json!({"launch_params":launch(41)}),
+        None,
+    )
+    .await;
+    let (_, b) = post(
+        s.addr,
+        "/api/auth",
+        &json!({"launch_params":launch(42)}),
+        None,
+    )
+    .await;
+    let token = a["session"].as_str();
+    assert_eq!(get(s.addr, path, None).await.0, 401);
+    let initial = json!({"revision":0, "progress":null});
+    assert_eq!(get(s.addr, path, token).await.1, initial);
+    let progress = json!({"v":1, "catalog_version":1, "attempts":{}, "daily":{}, "active_days":[], "current":null});
+    let update = json!({"revision":0, "progress":progress});
+    let (status, saved) = post(s.addr, path, &update, token).await;
+    assert_eq!(status, 200);
+    assert_eq!(saved, json!({"revision":1, "progress":progress}));
+    let mut stale = update;
+    stale["progress"]["active_days"] = json!(["2026-12-01"]);
+    assert_eq!(post(s.addr, path, &stale, token).await.1, saved);
+    assert_eq!(get(s.addr, path, b["session"].as_str()).await.1, initial);
+    stale["revision"] = json!(1);
+    assert_eq!(post(s.addr, path, &stale, token).await.1["revision"], 2);
+    assert_eq!(
+        get(s.addr, path, token).await.1["progress"],
+        stale["progress"]
+    );
     s.stop();
 }

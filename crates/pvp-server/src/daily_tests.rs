@@ -334,6 +334,8 @@ fn local_reports_do_not_progress_and_migration_preserves_xp_and_skips_old_hands(
         final_stack: 700,
         hands_played: 8,
         hands_won: 8,
+        bot_results: vec![],
+        played_ms: None,
         opponents: vec!["Бот".into()],
     };
     // Old result JSON is deliberately not used as a profile/statistics fixture.
@@ -598,6 +600,8 @@ fn v3_migration_preserves_real_result_data_local_dedup_caps_and_repeated_open() 
                 hands_won: 2,
                 participant_hands: None,
                 best_hand: None,
+                bot_results: vec![],
+                played_ms: None,
                 opponents: vec!["Соперник".into()],
                 xp: xp as u64,
                 xp_limited: false,
@@ -636,6 +640,8 @@ fn v3_migration_preserves_real_result_data_local_dedup_caps_and_repeated_open() 
             final_stack: 0,
             hands_played: 8,
             hands_won: 0,
+            bot_results: vec![],
+            played_ms: None,
             opponents: vec!["Бот".into()],
         };
         let old = progress::local(&s.conn, &profile(1), &report, 86_400_001, &s.rewards).unwrap();

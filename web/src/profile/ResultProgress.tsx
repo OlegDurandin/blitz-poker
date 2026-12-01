@@ -26,7 +26,7 @@ export function ResultProgress({ matchId, local = false }: { matchId: string; lo
   }, [enabled, matchId, local, attempt]);
   if (!enabled) return null;
   return <section className="result-progress" aria-label="Прогресс матча">
-    {saved ? <><strong>Результат сохранён · +{saved.row.xp} XP</strong><span>Уровень {saved.profile.progress.level}</span><XpProgress progress={saved.profile.progress} />{saved.row.xp_limited && <p>Достигнут дневной лимит XP. Можно продолжать играть.</p>}</> : <p role="status">{error ? 'Результат ещё не подтверждён сервером.' : 'Сохраняем результат…'}</p>}
+    {saved ? <><strong>{local && saved.row.xp === 0 ? 'Офлайн-матч сохранён в истории' : `Результат сохранён · +${saved.row.xp} XP`}</strong><span>Уровень {saved.profile.progress.level}</span><XpProgress progress={saved.profile.progress} />{saved.row.xp_limited && <p>Достигнут дневной лимит XP. Можно продолжать играть.</p>}</> : <p role="status">{error ? 'Результат ещё не подтверждён сервером.' : 'Сохраняем результат…'}</p>}
     {error && <button className="btn btn--secondary btn--block" onClick={() => setAttempt(n => n + 1)}>Проверить сохранение</button>}
     <button className="btn btn--ghost btn--block" onClick={openProfile}>Мой профиль</button>
   </section>;

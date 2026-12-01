@@ -7,7 +7,7 @@ export function DailyCard({ state: s, onOpen }: { state: DailyState; onOpen: () 
   const item = s.data?.items.find(i => i.status === 'in_progress');
   return <button className="daily-home" onClick={onOpen}>
     <span className="daily-heading"><strong>🎯 Задачи дня</strong><span>{s.data ? `${s.data.completed_count}/${s.data.total_count}` : '›'}</span></span>
-    {s.data ? <><small>Обновление через {countdown(s.remaining)}</small><span>{item ? `${item.title} · ${item.progress}/${item.target}` : `Все задачи выполнены! Бонус +${s.data.completion_bonus.awarded_xp} XP`}</span>{item && <progress value={item.progress} max={item.target} aria-label={item.title} />}</> : <small>{!s.available ? 'Откройте в VK или Telegram, чтобы сохранять прогресс' : s.error ? 'Не удалось загрузить · Повторить' : 'Загружаем задачи…'}</small>}
+    {s.data ? <><small>Обновление через {countdown(s.remaining)}</small><span>{item ? `${item.title} · ${item.progress}/${item.target}` : `Все задачи выполнены! Бонус +${s.data.completion_bonus.awarded_xp} XP`}</span>{item && <progress value={item.progress} max={item.target} aria-label={item.title} />}</> : <small>{!s.available ? 'Войдите в игру из своего аккаунта, чтобы сохранять прогресс' : s.error ? 'Не удалось загрузить · Повторить' : 'Загружаем задачи…'}</small>}
     <span className="daily-home__link">Все задачи ›</span>
   </button>;
 }
@@ -18,8 +18,8 @@ export function DailyScreen({ state: s, onClose, onPlay }: { state: DailyState; 
     <section className="daily-screen">
       <header className="profile-top"><button className="btn btn--ghost" onClick={onClose} aria-label="Назад">‹ Назад</button><h1>Задачи дня</h1></header>
       <p className="profile-note">Задачи выполняются автоматически за сетевым столом — с друзьями или ботами.</p>
-      <details className="daily-help"><summary>Какие игры засчитываются?</summary><p className="profile-note">Авторизуйтесь в VK или Telegram и нажмите «Быстрая игра» — Solo с ботом запустится на сервере. Засчитываются также сетевые дуэли и столы. Локальная игра при отсутствии сети не засчитывается.</p></details>
-      {!s.available && <p role="status">Откройте приложение через VK или Telegram, чтобы сохранять задачи и XP.</p>}
+      <details className="daily-help"><summary>Какие игры засчитываются?</summary><p className="profile-note">Войдите в свой аккаунт и нажмите «Быстрая игра» — Solo с ботом запустится на сервере. Засчитываются также сетевые дуэли и столы. Локальная игра при отсутствии сети не засчитывается.</p></details>
+      {!s.available && <p role="status">Откройте игру из своего аккаунта, чтобы сохранять задачи и XP.</p>}
       {s.loading && !data && <div className="daily-skeleton" role="status">Загружаем три задачи…</div>}
       {s.error && <div role="alert"><p>{s.error}</p><button className="btn btn--secondary btn--block" onClick={() => void s.refresh()}>Повторить</button></div>}
       {data && <>

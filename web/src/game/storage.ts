@@ -2,6 +2,7 @@
 // transition, so a closed WebView resumes exactly where it was — with the same
 // deck, because the engine snapshot carries the RNG state.
 
+import { addMeeting, isTimeline, type BotMeeting, type Rivalry } from './rivalry';
 import type { HandRecord, MatchState, Opponent } from '../engine/types';
 
 const KEYS = {
@@ -17,7 +18,7 @@ const KEYS = {
 /** Finished or abandoned matches kept for the history screens. */
 export const ARCHIVE_LIMIT = 30;
 export const ARCHIVE_VERSION = 1;
-export const STATS_VERSION = 3;
+export const STATS_VERSION = 4;
 
 const OPPONENT_IDS: readonly Opponent[] = ['novice', 'station', 'tight', 'alex', 'aggressor'];
 const isOpponent = (x: unknown): x is Opponent => OPPONENT_IDS.includes(x as Opponent);
@@ -54,7 +55,7 @@ export interface Stats {
   /** Guards against counting the same match twice. */
   countedIds: string[];
   /** Finished-match results per opponent; matches from before 1.2 count for Alex. */
-  byOpponent: Partial<Record<Opponent, Record<'win' | 'loss' | 'draw', number>>>;
+  byOpponent: Partial<Record<Opponent, Rivalry>>;
 }
 
 export const EMPTY_STATS: Stats = {
@@ -72,7 +73,6 @@ export const EMPTY_STATS: Stats = {
   byOpponent: {},
 };
 
-const COUNTED_IDS_LIMIT = 50;
 
 export function completedMatches(s: Stats): number {
   return s.wins + s.losses + s.draws;
@@ -111,7 +111,7 @@ function counted(s: Stats, matchId: string, facts: MatchFacts): Stats {
     handsPlayed: s.handsPlayed + facts.hands,
     biggestPot: Math.max(s.biggestPot, facts.biggestPot),
     lastMatchId: matchId,
-    countedIds: [matchId, ...s.countedIds].slice(0, COUNTED_IDS_LIMIT),
+    countedIds: [matchId, ...s.countedIds],
   };
 }
 
@@ -125,11 +125,10 @@ export function recordResult(
 ): Stats {
   if (alreadyCounted(s, matchId)) return s;
   const currentStreak = outcome === 'win' ? s.currentStreak + 1 : 0;
-  const vs = s.byOpponent[opponent] ?? { win: 0, loss: 0, draw: 0 };
   return counted(
     {
       ...s,
-      byOpponent: { ...s.byOpponent, [opponent]: { ...vs, [outcome]: vs[outcome] + 1 } },
+      byOpponent: { ...s.byOpponent, [opponent]: addMeeting(s.byOpponent[opponent], outcome) },
       wins: s.wins + (outcome === 'win' ? 1 : 0),
       losses: s.losses + (outcome === 'loss' ? 1 : 0),
       draws: s.draws + (outcome === 'draw' ? 1 : 0),
@@ -139,6 +138,15 @@ export function recordResult(
     matchId,
     facts,
   );
+}
+
+/** Table standings affect each actual opponent once, independently of Solo match totals. */
+export function recordTableMeetings(s: Stats, matchId: string, meetings: BotMeeting[]): Stats {
+  const id = 'table:' + matchId;
+  if (s.countedIds.includes(id)) return s;
+  const byOpponent = { ...s.byOpponent };
+  for (const m of meetings) byOpponent[m.opponent] = addMeeting(byOpponent[m.opponent], m.outcome);
+  return { ...s, byOpponent, countedIds: [...s.countedIds, id] };
 }
 
 /** An abandoned match is counted separately and is not a loss. */
@@ -156,7 +164,10 @@ function parseByOpponent(x: unknown): Stats['byOpponent'] {
   if (!x || typeof x !== 'object') return out;
   const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0);
   for (const [id, r] of Object.entries(x as Record<string, Record<string, unknown>>)) {
-    if (isOpponent(id) && r && typeof r === 'object') out[id] = { win: count(r.win), loss: count(r.loss), draw: count(r.draw) };
+    if (!isOpponent(id) || !r || typeof r !== 'object') continue;
+    const record = { win: count(r.win), loss: count(r.loss), draw: count(r.draw) };
+    out[id] = isTimeline(r.timeline, record.win + record.loss + record.draw)
+      ? { ...record, timeline: r.timeline } : record;
   }
   return out;
 }
@@ -298,7 +309,26 @@ export const storage = {
   isTutorialDone: () => read(KEYS.tutorialDone) === '1',
   markTutorialDone: () => write(KEYS.tutorialDone, '1'),
 
-  loadStats: (): Stats => parseStats(read(KEYS.stats)),
+  loadStats(): Stats {
+    const stats = parseStats(read(KEYS.stats));
+    const legacy = OPPONENT_IDS.filter(id => stats.byOpponent[id] && !stats.byOpponent[id]?.timeline);
+    if (!legacy.length) return stats;
+    const archive = storage.loadArchive();
+    if (archive.skipped) return stats;
+    const chronological = archive.matches.sort((a, b) => a.endedAt - b.endedAt);
+    for (const id of legacy) {
+      let history: Rivalry | undefined;
+      for (const match of chronological) {
+        if (match.status === 'completed' && match.outcome && (match.opponent ?? 'alex') === id)
+          history = addMeeting(history, match.outcome);
+      }
+      const totals = stats.byOpponent[id]!;
+      // Only a complete, reconciled archive proves the sequence and the best streak.
+      if (history && history.win === totals.win && history.loss === totals.loss && history.draw === totals.draw)
+        totals.timeline = history.timeline;
+    }
+    return stats;
+  },
 
   /** The last opponent picked on the home screen; Alex by default. */
   loadOpponent(): Opponent {

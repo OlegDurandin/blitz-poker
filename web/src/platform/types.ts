@@ -11,7 +11,7 @@ export interface PlatformUser {
 }
 
 /** Fields for POST /api/auth proving who the player is (verified by the server). */
-export type AuthProof = { launch_params: string } | { tg_init_data: string };
+export type AuthProof = { launch_params: string; vk_consent?: { notice: string; share_profile: boolean } } | { tg_init_data: string };
 
 export interface Platform {
   readonly name: PlatformName;
@@ -22,6 +22,8 @@ export interface Platform {
   /** Tell the messenger the app is ready (theme, viewport, splash). */
   init(): void;
   haptic(): void;
+  onViewHidden?(notify: (hidden: boolean) => void): () => void;
+  historyBanner?(visible: boolean): void;
   /** Display name and avatar; null when the platform does not say. */
   getUser(): Promise<PlatformUser | null>;
   /** The messenger's share sheet; false when unavailable. */

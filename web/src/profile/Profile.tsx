@@ -1,3 +1,4 @@
+import { COLLECTION_AWARD, RIVAL_AWARDS } from '../game/rivalAwards';
 import { ChallengesProfile } from '../challenges/Challenges';
 import { useEffect, useState } from 'react';
 import { PlayingCard } from '../components/PlayingCard';
@@ -7,7 +8,8 @@ import { track } from '../game/analytics';
 import { personal, syncLocal, type MatchPage, type MatchRow, type Mode, type Profile, type Source } from './api';
 
 const MODES: Record<Mode, string> = { all: 'Все', solo: 'Соло', duel: 'Дуэли', table: 'Столы' };
-const ACHIEVEMENTS = { first_match: 'Первый матч', first_win: 'Первая победа', ten_matches: '10 матчей', three_win_streak: 'Три победы подряд' };
+const ACHIEVEMENTS = { first_match: 'Первый матч', first_win: 'Первая победа', ten_matches: '10 матчей', three_win_streak: 'Три победы подряд',
+  ...Object.fromEntries(Object.entries(RIVAL_AWARDS).map(([id, name]) => [`beat_${id}`, name])), rival_collection: COLLECTION_AWARD };
 export function ProfileScreen({ onClose, onStart, onDaily, dailyCount, onChallenges }: { onClose: () => void; onStart: () => void; onDaily?: () => void; dailyCount?: string; onChallenges?: () => void }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [mode, setMode] = useState<Mode>('all');
@@ -53,7 +55,7 @@ export function ProfileScreen({ onClose, onStart, onDaily, dailyCount, onChallen
         <XpProgress progress={profile.progress} />
         {onDaily && <button className="btn btn--secondary btn--block" onClick={onDaily}>Задачи дня {dailyCount ?? ""} ›</button>}
         <label className="profile-source">Результаты<select value={source} disabled={busy} onChange={e => setSource(e.target.value as Source)}><option value="all">Все игры</option><option value="server">Серверные игры</option><option value="local">Локальные игры</option></select></label>
-        <p className="profile-note">Локальные итоги передаёт приложение. Сетевые результаты подтверждает сервер. XP — личный прогресс.</p>
+        <p className="profile-note">За матчи на сервере вы получаете XP и достижения профиля. Офлайн-матчи сохраняются в личной истории.</p>
         <div className="profile-tabs" role="group" aria-label="Режим статистики">{(Object.keys(MODES) as Mode[]).map(m => <button key={m} disabled={busy} aria-pressed={mode === m} onClick={() => { setMode(m); track('profile_mode_selected', { mode: m }); }}>{MODES[m]}</button>)}</div>
         {stats && <div className="profile-metrics"><div><strong>{stats.matches_played}</strong><span>Матчи</span></div><div><strong>{stats.win_rate === null ? '—' : `${Math.round(stats.win_rate)}%`}</strong><span>Победы, %</span></div><div><strong>{stats.best_win_streak}</strong><span>Лучшая серия</span></div></div>}
         {stats && <p className="profile-note">Победы: {stats.wins} · Поражения: {stats.losses} · Ничьи: {stats.draws}<br />Раздачи: {stats.hands_played} · Выиграно: {stats.hands_won}</p>}

@@ -76,7 +76,7 @@ export function TablePicker({ initial, onStart, onClose, onCreateOnline }: Props
                   disabled={full}
                   onClick={() => toggle(o.id)}
                 >
-                  <BotAvatar color={o.color} />
+                  <BotAvatar opponent={o.id} />
                   <span className="picker__body">
                     <span className="picker__head">
                       <span className="picker__name">{o.name}</span>

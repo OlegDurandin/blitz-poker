@@ -18,3 +18,5 @@ pub mod store;
 pub mod table_room;
 pub mod telegram;
 pub mod vk;
+
+mod training;

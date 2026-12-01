@@ -1,14 +1,15 @@
+import { OpponentSpeech } from '../components/OpponentSpeech';
+import { speechEvent } from '../game/opponentSpeech';
+import { OpponentReview } from '../components/OpponentReview';
 import { ResultProgress } from '../profile/ResultProgress';
 import { CardsIcon, ChipIcon, HandshakeIcon, Trophy } from '../components/icons';
 import { PlayingCard } from '../components/PlayingCard';
-import type { MatchResult, Opponent } from '../engine/types';
+import type { PlayerView } from '../engine/types';
 import { describeHand, plural } from '../game/format';
 import { botName } from '../game/opponents';
 
 interface Props {
-  result: MatchResult;
-  matchId?: string;
-  opponent: Opponent;
+  view: PlayerView;
   onRematch: () => void;
   onHistory: () => void;
   onHome: () => void;
@@ -20,7 +21,9 @@ const COPY = {
   draw: { title: 'Ничья!', subtitle: 'Стеки сравнялись после восьми раздач' },
 } as const;
 
-export function Result({ result, matchId, opponent, onRematch, onHistory, onHome }: Props) {
+export function Result({ view, onRematch, onHistory, onHome }: Props) {
+  const { match_id: matchId, history: hands, opponent } = view;
+  const result = view.result!;
   const copy = COPY[result.outcome];
   const n = result.hands_played;
   return (
@@ -30,6 +33,7 @@ export function Result({ result, matchId, opponent, onRematch, onHistory, onHome
         <h1 className="result__title">{copy.title}</h1>
         <p className="result__subtitle">{copy.subtitle}</p>
       </div>
+      <OpponentSpeech event={speechEvent(view, true)} />
 
       <section className="scoreboard" aria-label="Итоговые стеки">
         <div className={result.outcome === 'win' ? 'is-leader' : ''}>
@@ -66,6 +70,7 @@ export function Result({ result, matchId, opponent, onRematch, onHistory, onHome
         )}
       </ul>
 
+      <OpponentReview hands={hands} opponent={opponent} seat="bot" />
       <div className="result__actions">
         <button className="btn btn--primary btn--hero" onClick={onRematch}>
           Играть снова

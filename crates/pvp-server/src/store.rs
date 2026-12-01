@@ -65,7 +65,7 @@ impl Store {
         conn.pragma_update(None, "synchronous", "NORMAL")?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
         let version: u32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        if version > 4 {
+        if version > 6 {
             return Err(rusqlite::Error::InvalidQuery);
         }
         let tx = conn.unchecked_transaction()?;
@@ -78,6 +78,22 @@ impl Store {
         }
         if version < 4 {
             tx.execute_batch(crate::daily::SCHEMA)?;
+        }
+        if version < 5 {
+            crate::progress::backfill_rival_awards(&tx)?;
+            tx.pragma_update(None, "user_version", 5)?;
+        }
+        if version < 6 {
+            tx.execute_batch(
+                "CREATE TABLE training_progress (
+                player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+                revision INTEGER NOT NULL, data TEXT NOT NULL);
+                CREATE TABLE vk_consents (
+                    player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+                    notice TEXT NOT NULL, share_profile INTEGER NOT NULL, first_seen_ms INTEGER NOT NULL,
+                    last_seen_ms INTEGER NOT NULL, PRIMARY KEY(player_id,notice,share_profile));
+                PRAGMA user_version=6;",
+            )?;
         }
         tx.commit()?;
         Ok(Store {

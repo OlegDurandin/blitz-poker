@@ -1,9 +1,11 @@
+import { OpponentSpeech } from '../components/OpponentSpeech';
+import { speechEvent } from '../game/opponentSpeech';
 import { ResultProgress } from '../profile/ResultProgress';
 import { BotAvatar, CardsIcon, ChipIcon, Trophy } from '../components/icons';
 import { PlayingCard } from '../components/PlayingCard';
 import type { TableView } from '../engine/types';
 import { describeHand, plural } from '../game/format';
-import { opponentInfo } from '../game/opponents';
+import { OpponentReview } from '../components/OpponentReview';
 import type { TableStats } from '../game/tableStorage';
 import { seatName, type Person } from './Ring';
 
@@ -45,6 +47,7 @@ export function RingResult({ view, stats, onAgain, onHome, online }: Props) {
         <h1 className="result__title">{title}</h1>
         <p className="result__subtitle">{subtitle}</p>
       </div>
+      <OpponentSpeech event={speechEvent(view, true)} />
 
       <ol className="standings" aria-label="Итоговые места">
         {order.map((seat) => {
@@ -54,7 +57,7 @@ export function RingResult({ view, stats, onAgain, onHome, online }: Props) {
             <li key={seat} className={`standings__row${seat === me ? ' is-me' : ''}`}>
               <span className="standings__place">{r.places[seat]}</span>
               {s.type === 'bot' ? (
-                <BotAvatar color={opponentInfo(s.opponent).color} />
+                <BotAvatar opponent={s.opponent} />
               ) : photo ? (
                 <img className="bot-avatar avatar-photo" src={photo} alt="" />
               ) : (
@@ -97,6 +100,8 @@ export function RingResult({ view, stats, onAgain, onHome, online }: Props) {
         )}
       </ul>
 
+      {view.seats.map((s, seat) => s.type === 'bot' && <OpponentReview
+        key={seat} opponent={s.opponent} seat={seat} hands={view.history ?? []} />)}
       <div className="result__actions">
         {online ? (
           <button className="btn btn--primary btn--hero" disabled={online.again.mine || online.again.needed < 1} onClick={onAgain}>

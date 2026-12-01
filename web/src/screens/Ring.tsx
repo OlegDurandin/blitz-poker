@@ -1,3 +1,5 @@
+import { OpponentSpeech } from '../components/OpponentSpeech';
+import { speechEvent } from '../game/opponentSpeech';
 // "Третий не лишний": a table of 3–4, me at the bottom and everyone else
 // along the top in turn order. Solo against bots, or online with friends
 // (`online`: names, turn clock, the server deals the next hand by itself).
@@ -51,11 +53,6 @@ export function seatName(view: Pick<TableView, 'seats' | 'me'>, seat: number, pe
   const s = view.seats[seat];
   if (s.type === 'bot') return opponentInfo(s.opponent).name;
   return people?.[seat]?.name ?? `Игрок ${seat + 1}`;
-}
-
-function seatColor(view: TableView, seat: number): string {
-  const s = view.seats[seat];
-  return s.type === 'bot' ? opponentInfo(s.opponent).color : '#8fb0ff';
 }
 
 /** ActionTag renders duel records; the seat field is not shown. */
@@ -115,7 +112,7 @@ export function Ring(props: Props) {
     const record = lastAction(view, seat);
     const badges = [view.button === seat && 'D', view.sb_seat === seat && 'SB', view.bb_seat === seat && 'BB'].filter(Boolean) as string[];
     return <SeatView key={seat} name={seatName(view, seat, people)} mine={mine}
-      photo={person?.photo} botColor={view.seats[seat].type === 'bot' ? seatColor(view, seat) : undefined}
+      photo={person?.photo} bot={view.seats[seat].type === 'bot' ? view.seats[seat].opponent : undefined}
       stack={stacks[seat]} gain={settled && outcome ? outcome.net[seat] : 0}
       active={active} folded={folded} eliminated={!view.dealt[seat]} gone={person?.gone || view.left[seat]}
       disconnected={online?.offline || (person != null && !person.connected)}
@@ -160,6 +157,7 @@ export function Ring(props: Props) {
         </div>
         <div className="felt__street">{settled ? (outcome?.by_fold ? 'Раздача завершена' : 'Вскрытие') : STREET_NAME[reveal.revealing ? streetFor(reveal.visible) : view.street]}</div>
       </TableArena>
+      <OpponentSpeech event={speechEvent(view, settled)} />
       {settled && outcome && <HandHistory actions={view.actions.map(a => ({ ...a, name: seatName(view, a.seat, people) }))} />}
 
       </div>

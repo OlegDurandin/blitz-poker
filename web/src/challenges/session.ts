@@ -1,5 +1,5 @@
 // Pure session/progress transitions. No browser, platform, network or poker evaluator.
-import { CATEGORIES, type Answer, type Attempt, type Challenge, type Feedback, type Mode, type Progress, type Session } from './types';
+import { CLASSIC_CATEGORIES, type Answer, type Attempt, type Challenge, type Feedback, type Mode, type Progress, type Session } from './types';
 export const utcDay = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const dailyKey = (day: string, version: number) => `${day}:v${version}`;
 export const emptyProgress = (version: number): Progress => ({ v: 1, catalog_version: version, current: null, attempts: {}, daily: {}, active_days: [] });
@@ -48,8 +48,13 @@ export function streak(p: Progress, today: string): number {
 /** Prefer unseen exercises. Only the small five-task session is selected here. */
 export function training(p: Progress, all: Challenge[], mode: Mode, nonce: number): string[] {
   if (mode === 'review') return mistakes(p).filter(id => all.some(c => c.id === id) || id.startsWith('generated-')).slice(0, 5);
+  if (mode.startsWith('rival_')) {
+    return all.filter(c => c.rule.type === 'rival' && mode === `rival_${c.rule.opponent}`)
+      .map(c => c.id);
+  }
   if (mode === 'mixed') {
-    const selected = CATEGORIES.flatMap((category, i) => training(p, all, category, nonce + i).slice(0, 1));
+    all = all.filter(c => c.rule.type !== 'rival');
+    const selected = CLASSIC_CATEGORIES.flatMap((category, i) => training(p, all, category, nonce + i).slice(0, 1));
     const extra = all.filter(c => !selected.includes(c.id));
     const unseen = extra.filter(c => !p.attempts[c.id]);
     const rest = unseen.length ? unseen : extra;

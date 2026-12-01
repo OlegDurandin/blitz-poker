@@ -246,6 +246,55 @@ impl Hub {
         self.lock().sessions.redeem(ticket, now_ms())
     }
 
+    pub fn record_vk_consent(
+        &self,
+        who: &Profile,
+        notice: &str,
+        share_profile: bool,
+    ) -> rusqlite::Result<()> {
+        let st = self.lock();
+        let now = now_ms();
+        let tx = st.store.conn.unchecked_transaction()?;
+        let id = crate::progress::identity(&tx, who, now)?.ok_or(rusqlite::Error::InvalidQuery)?;
+        tx.execute("INSERT INTO vk_consents VALUES (?1,?2,?3,?4,?4)
+            ON CONFLICT(player_id,notice,share_profile) DO UPDATE SET last_seen_ms=excluded.last_seen_ms",
+            rusqlite::params![id, notice, share_profile, now as i64])?;
+        tx.commit()
+    }
+
+    pub fn training(
+        &self,
+        token: &str,
+        update: Option<&crate::training::Update>,
+    ) -> Result<serde_json::Value, u16> {
+        let mut st = self.lock();
+        let now = now_ms();
+        let who = st
+            .sessions
+            .profile(token, now)
+            .filter(|p| !p.id.is_guest())
+            .ok_or(401u16)?;
+        if let Some(update) = update {
+            if !update.valid() {
+                return Err(400);
+            }
+            if st
+                .local_reports
+                .add(&format!("training:{}", who.id), now, 60_000)
+                > 90
+            {
+                return Err(429);
+            }
+        }
+        let tx = st.store.conn.unchecked_transaction().map_err(|_| 503u16)?;
+        let id = crate::progress::identity(&tx, &who, now)
+            .map_err(|_| 503u16)?
+            .ok_or(401u16)?;
+        let value = crate::training::snapshot(&tx, &id, update).map_err(|_| 503u16)?;
+        tx.commit().map_err(|_| 503u16)?;
+        Ok(value)
+    }
+
     pub fn daily_challenges(&self, session: &str) -> Result<serde_json::Value, u16> {
         let st = self.lock();
         let now = now_ms();
@@ -1000,7 +1049,7 @@ impl Hub {
                     error(
                         None,
                         "guest_cannot_host",
-                        "Собрать стол можно только в игре внутри VK или Telegram. Войдите по коду друга",
+                        "Для создания стола войдите в свой аккаунт. Войдите по коду друга",
                     ),
                 )
             }

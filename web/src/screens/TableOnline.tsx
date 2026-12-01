@@ -326,7 +326,7 @@ export function TableOnline({ duel, inviteId, seats, solo, onLocalFallback, onEx
         <section className="lobby-bots" aria-label="Добавить бота">
           <div className="lobby-bots__heading"><h2>Кого посадим?</h2><button className="btn btn--ghost btn--small" onClick={() => setBotsOpen(false)}>Закрыть</button></div>
           <div className="lobby-bots__list">
-            {OPPONENTS.filter(o => !seatedBots.has(o.id)).map(o => <button key={o.id} className="lobby-bots__add" disabled={offline} onClick={() => { duel.addBot(o.id as Opponent); setBotsOpen(false); }} aria-label={`Добавить бота ${o.name}, ${o.style}`}><BotAvatar color={o.color} /><span>{o.name.replace(/^Бот /, '')}</span></button>)}
+            {OPPONENTS.filter(o => !seatedBots.has(o.id)).map(o => <button key={o.id} className="lobby-bots__add" disabled={offline} onClick={() => { duel.addBot(o.id as Opponent); setBotsOpen(false); }} aria-label={`Добавить бота ${o.name}, ${o.style}`}><BotAvatar opponent={o.id} /><span>{o.name.replace(/^Бот /, '')}</span></button>)}
           </div>
         </section>
       )}
@@ -408,7 +408,7 @@ export function LobbySeat({ seat, canRemove, canAdd, offline, onRemove, onAdd, o
   </section>;
   if (seat.type === 'bot') {
     const bot = opponentInfo(seat.opponent);
-    return <SeatView name={bot.name} botColor={bot.color} action="Бот · готов">
+    return <SeatView name={bot.name} bot={bot.id} action="Бот · готов">
       {canRemove && <button className="seat-remove" disabled={offline} onClick={onRemove} aria-label={`Убрать бота ${bot.name}`}>Убрать</button>}
     </SeatView>;
   }

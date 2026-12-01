@@ -52,6 +52,12 @@ pub fn router(hub: Arc<Hub>) -> Router {
             "/api/me/daily-analytics",
             post(daily_analytics).layer(DefaultBodyLimit::max(512)),
         )
+        .route(
+            "/api/me/training",
+            get(training_read)
+                .post(training_write)
+                .layer(DefaultBodyLimit::max(2 * 1024 * 1024)),
+        )
         .route("/api/me/matches", get(personal_matches))
         .route("/api/me/matches/{event}", get(personal_detail))
         .route(
@@ -67,6 +73,7 @@ pub fn router(hub: Arc<Hub>) -> Router {
 struct AuthRequest {
     /// VK: `window.location.search` of the Mini App, as VK signed it.
     launch_params: Option<String>,
+    vk_consent: Option<VkConsent>,
     /// Telegram: `Telegram.WebApp.initData`, signed for the bot.
     tg_init_data: Option<String>,
     /// Local development only (`PVP_DEV_AUTH=1` on a loopback address).
@@ -78,6 +85,12 @@ struct AuthRequest {
     /// Outside VK: a random key the browser keeps, so a guest who reloads
     /// gets the same seat back. Guests may only join rooms, never host.
     guest_key: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct VkConsent {
+    notice: String,
+    share_profile: bool,
 }
 
 /// The player's network for rate limits: the address Caddy put last in
@@ -204,7 +217,7 @@ fn identify(hub: &Hub, headers: &HeaderMap, req: &AuthRequest) -> Result<Identit
         }
         return Ok(plain(id));
     }
-    Err(unauthorized(hub, "Откройте игру в VK или Telegram"))
+    Err(unauthorized(hub, "Откройте игру из своего аккаунта"))
 }
 
 #[derive(Deserialize, Default)]
@@ -278,6 +291,30 @@ async fn auth(
             clean_photo(who.photo.as_deref().or(req.photo.as_deref()))
         },
     };
+    let mut profile = profile;
+    if let Some(consent) = req.vk_consent {
+        if req.launch_params.is_none() || consent.notice.is_empty() || consent.notice.len() > 64 {
+            return reject(
+                StatusCode::BAD_REQUEST,
+                "consent_error",
+                "Некорректная версия уведомления",
+            );
+        }
+        if !consent.share_profile {
+            profile.name = clean_name("");
+            profile.photo = None;
+        }
+        if hub
+            .record_vk_consent(&profile, &consent.notice, consent.share_profile)
+            .is_err()
+        {
+            return reject(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "consent_error",
+                "Не удалось сохранить согласие. Повторите",
+            );
+        }
+    }
     let entry = req.entry.unwrap_or_default();
     let params = req.launch_params.as_deref().unwrap_or("");
     tracing::info!(
@@ -428,7 +465,7 @@ fn personal_response(
             StatusCode::from_u16(code).unwrap(),
             "profile_error",
             match code {
-                401 => "Откройте профиль через VK или Telegram",
+                401 => "Откройте игру из своего аккаунта",
                 400 => "Некорректные данные",
                 404 => "Матч не найден",
                 429 => "Повторите через минуту",
@@ -475,10 +512,42 @@ async fn daily_challenges(State(hub): State<Arc<Hub>>, headers: HeaderMap) -> Re
             StatusCode::from_u16(code).unwrap(),
             "daily_error",
             if code == 401 {
-                "Откройте задачи через VK или Telegram"
+                "Откройте игру из своего аккаунта"
             } else {
                 "Не удалось загрузить задачи. Повторите"
             },
+        ),
+    }
+}
+
+async fn training_read(State(hub): State<Arc<Hub>>, headers: HeaderMap) -> Response {
+    training_response(&hub, headers, None)
+}
+
+async fn training_write(
+    State(hub): State<Arc<Hub>>,
+    headers: HeaderMap,
+    Json(update): Json<crate::training::Update>,
+) -> Response {
+    training_response(&hub, headers, Some(&update))
+}
+
+fn training_response(
+    hub: &Hub,
+    headers: HeaderMap,
+    update: Option<&crate::training::Update>,
+) -> Response {
+    let token = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .unwrap_or("");
+    match hub.training(token, update) {
+        Ok(value) => Json(value).into_response(),
+        Err(code) => reject(
+            StatusCode::from_u16(code).unwrap(),
+            "training_error",
+            "Не удалось синхронизировать задачи",
         ),
     }
 }
