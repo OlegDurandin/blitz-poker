@@ -80,3 +80,18 @@ export const tableEngine = {
   /** Only once the human is out of chips. */
   end: (state: TableState) => call<TableEngineResult>({ cmd: 'table_end', state }),
 };
+
+function challengeCall<T extends { ok: true }>(request: object): T {
+  const result = call<T | { ok: false; error: { code: string; message: string } }>(request);
+  if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`);
+  return result;
+}
+
+/** Educational mode shares the exact native poker evaluator and JSON ABI. */
+export const challengeEngine = {
+  catalog: () => challengeCall<{ ok: true; version: number; challenges: import('../challenges/types').Challenge[] }>({ cmd: 'challenges_catalog' }),
+  daily: (day: string) => challengeCall<{ ok: true; challenges: import('../challenges/types').Challenge[] }>({ cmd: 'challenges_daily', day }),
+  generate: (seed: string, winners: boolean) => challengeCall<{ ok: true; challenge: import('../challenges/types').Challenge }>({ cmd: 'challenges_generate', seed, winners }),
+  generateMath: (seed: string) => challengeCall<{ ok: true; challenge: import('../challenges/types').Challenge }>({ cmd: 'challenges_generate_math', seed }),
+  grade: (id: string, answer: import('../challenges/types').Answer) => challengeCall<{ ok: true; feedback: import('../challenges/types').Feedback }>({ cmd: 'challenges_grade', id, answer }),
+};

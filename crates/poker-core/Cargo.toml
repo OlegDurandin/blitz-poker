@@ -7,6 +7,4 @@ description = "Heads-up Texas Hold'em rules engine for Blitz Poker Solo"
 
 [dependencies]
 serde.workspace = true
-
-[dev-dependencies]
 serde_json.workspace = true

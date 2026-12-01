@@ -1,0 +1,1443 @@
+[
+  {
+    "id": "h01",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "2s",
+      "5h",
+      "8d",
+      "Jc",
+      "Qs"
+    ],
+    "players": [
+      [
+        "Ah",
+        "3c"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h01",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h02",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "As",
+      "7h",
+      "4d",
+      "9c",
+      "Js"
+    ],
+    "players": [
+      [
+        "Ah",
+        "2c"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h02",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h03",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "Ks",
+      "7h",
+      "7d",
+      "2c",
+      "9s"
+    ],
+    "players": [
+      [
+        "Kh",
+        "3c"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h03",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h04",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "Qs",
+      "7h",
+      "2d",
+      "9c",
+      "Js"
+    ],
+    "players": [
+      [
+        "Qh",
+        "Qc"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h04",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h05",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "6s",
+      "7h",
+      "8d",
+      "2c",
+      "Ks"
+    ],
+    "players": [
+      [
+        "9h",
+        "Tc"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h05",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h06",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "Ts",
+      "Js",
+      "Qs",
+      "2c",
+      "3h"
+    ],
+    "players": [
+      [
+        "Ks",
+        "As"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h06",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h07",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "8s",
+      "8h",
+      "Kd",
+      "Kc",
+      "2s"
+    ],
+    "players": [
+      [
+        "8d",
+        "Qc"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h07",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h08",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "beginner",
+    "board": [
+      "9s",
+      "9h",
+      "9d",
+      "3c",
+      "2s"
+    ],
+    "players": [
+      [
+        "9c",
+        "Ah"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h08",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h09",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "intermediate",
+    "board": [
+      "2s",
+      "3h",
+      "4d",
+      "Kc",
+      "Qs"
+    ],
+    "players": [
+      [
+        "Ah",
+        "5c"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h09",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h10",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "intermediate",
+    "board": [
+      "Ks",
+      "Kh",
+      "Qd",
+      "Qc",
+      "3s"
+    ],
+    "players": [
+      [
+        "3h",
+        "Ah"
+      ]
+    ],
+    "question_key": "question.best_five",
+    "explanation_key": "lesson.h10",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h11",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "intermediate",
+    "board": [
+      "Ks",
+      "Kh",
+      "4d",
+      "4c",
+      "2s"
+    ],
+    "players": [
+      [
+        "Kd",
+        "4h"
+      ]
+    ],
+    "question_key": "question.best_five",
+    "explanation_key": "lesson.h11",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h12",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "intermediate",
+    "board": [
+      "2h",
+      "5h",
+      "8h",
+      "Jh",
+      "Kh"
+    ],
+    "players": [
+      [
+        "Ah",
+        "Qd"
+      ]
+    ],
+    "question_key": "question.best_five",
+    "explanation_key": "lesson.h12",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h13",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "intermediate",
+    "board": [
+      "7s",
+      "7h",
+      "7d",
+      "7c",
+      "2s"
+    ],
+    "players": [
+      [
+        "Ah",
+        "Kd"
+      ]
+    ],
+    "question_key": "question.best_five",
+    "explanation_key": "lesson.h13",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h14",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "advanced",
+    "board": [
+      "2d",
+      "3d",
+      "4d",
+      "Kc",
+      "Qs"
+    ],
+    "players": [
+      [
+        "Ad",
+        "5d"
+      ]
+    ],
+    "question_key": "question.hand",
+    "explanation_key": "lesson.h14",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "h15",
+    "version": 1,
+    "category": "hand_recognition",
+    "difficulty": "advanced",
+    "board": [
+      "Ah",
+      "2h",
+      "3h",
+      "4h",
+      "Kh"
+    ],
+    "players": [
+      [
+        "5h",
+        "6h"
+      ]
+    ],
+    "question_key": "question.best_five",
+    "explanation_key": "lesson.h15",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "hand"
+    }
+  },
+  {
+    "id": "w01",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "beginner",
+    "board": [
+      "As",
+      "7h",
+      "4d",
+      "9c",
+      "Js"
+    ],
+    "players": [
+      [
+        "Ah",
+        "2c"
+      ],
+      [
+        "Kh",
+        "Qc"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w01",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w02",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "beginner",
+    "board": [
+      "Ks",
+      "7h",
+      "7d",
+      "2c",
+      "9s"
+    ],
+    "players": [
+      [
+        "Kh",
+        "3c"
+      ],
+      [
+        "Ah",
+        "Qc"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w02",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w03",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "beginner",
+    "board": [
+      "Qs",
+      "7h",
+      "2d",
+      "9c",
+      "Js"
+    ],
+    "players": [
+      [
+        "Qh",
+        "Qc"
+      ],
+      [
+        "7s",
+        "9d"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w03",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w04",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "beginner",
+    "board": [
+      "6s",
+      "7h",
+      "8d",
+      "2c",
+      "Ks"
+    ],
+    "players": [
+      [
+        "9h",
+        "Tc"
+      ],
+      [
+        "Kh",
+        "Kd"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w04",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w05",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "beginner",
+    "board": [
+      "2h",
+      "5h",
+      "9h",
+      "Kc",
+      "3s"
+    ],
+    "players": [
+      [
+        "Ah",
+        "Jh"
+      ],
+      [
+        "4c",
+        "6d"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w05",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w06",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "beginner",
+    "board": [
+      "8s",
+      "8h",
+      "Kd",
+      "Kc",
+      "2s"
+    ],
+    "players": [
+      [
+        "8d",
+        "Qc"
+      ],
+      [
+        "Kh",
+        "Ac"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w06",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w07",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "intermediate",
+    "board": [
+      "7h",
+      "6s",
+      "5c",
+      "Jd",
+      "Jh"
+    ],
+    "players": [
+      [
+        "9h",
+        "3c"
+      ],
+      [
+        "Kc",
+        "3h"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w07",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w08",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "intermediate",
+    "board": [
+      "Ks",
+      "Kh",
+      "8d",
+      "8c",
+      "2s"
+    ],
+    "players": [
+      [
+        "Ah",
+        "3c"
+      ],
+      [
+        "Qh",
+        "4c"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w08",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w09",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "intermediate",
+    "board": [
+      "As",
+      "Kd",
+      "Qh",
+      "Jc",
+      "Ts"
+    ],
+    "players": [
+      [
+        "2h",
+        "3c"
+      ],
+      [
+        "9h",
+        "9c"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w09",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w10",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "intermediate",
+    "board": [
+      "2h",
+      "5h",
+      "8h",
+      "Jh",
+      "Kh"
+    ],
+    "players": [
+      [
+        "Ah",
+        "3c"
+      ],
+      [
+        "Qh",
+        "4c"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w10",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w11",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "intermediate",
+    "board": [
+      "9s",
+      "9h",
+      "9d",
+      "9c",
+      "2s"
+    ],
+    "players": [
+      [
+        "Ah",
+        "3c"
+      ],
+      [
+        "Kh",
+        "4c"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w11",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w12",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "intermediate",
+    "board": [
+      "6s",
+      "7h",
+      "8d",
+      "9c",
+      "2s"
+    ],
+    "players": [
+      [
+        "Th",
+        "3c"
+      ],
+      [
+        "5h",
+        "4c"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w12",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w13",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "advanced",
+    "board": [
+      "2h",
+      "5h",
+      "8h",
+      "Jh",
+      "Kh"
+    ],
+    "players": [
+      [
+        "Ah",
+        "3c"
+      ],
+      [
+        "Qh",
+        "4c"
+      ],
+      [
+        "9h",
+        "Tc"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w13",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w14",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "advanced",
+    "board": [
+      "Ks",
+      "Kh",
+      "Kd",
+      "7c",
+      "7s"
+    ],
+    "players": [
+      [
+        "Ac",
+        "2c"
+      ],
+      [
+        "Qh",
+        "3c"
+      ],
+      [
+        "7h",
+        "7d"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w14",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "w15",
+    "version": 1,
+    "category": "winner_prediction",
+    "difficulty": "advanced",
+    "board": [
+      "As",
+      "Ah",
+      "Kd",
+      "Qc",
+      "2s"
+    ],
+    "players": [
+      [
+        "Jh",
+        "3c"
+      ],
+      [
+        "Js",
+        "4c"
+      ],
+      [
+        "Tc",
+        "9h"
+      ]
+    ],
+    "question_key": "question.winners",
+    "explanation_key": "lesson.w15",
+    "answer_spec": "player_selection",
+    "rule": {
+      "type": "winners"
+    }
+  },
+  {
+    "id": "o01",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "beginner",
+    "board": [
+      "2h",
+      "7h",
+      "Kc"
+    ],
+    "players": [
+      [
+        "Ah",
+        "Jh"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o01",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "flush"
+    }
+  },
+  {
+    "id": "o02",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "beginner",
+    "board": [
+      "6s",
+      "7h",
+      "Kd"
+    ],
+    "players": [
+      [
+        "8c",
+        "9s"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o02",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight"
+    }
+  },
+  {
+    "id": "o03",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "beginner",
+    "board": [
+      "6s",
+      "8h",
+      "Kd"
+    ],
+    "players": [
+      [
+        "9c",
+        "Ts"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o03",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight"
+    }
+  },
+  {
+    "id": "o04",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "beginner",
+    "board": [
+      "2s",
+      "3h",
+      "Kd"
+    ],
+    "players": [
+      [
+        "Ac",
+        "4s"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o04",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight"
+    }
+  },
+  {
+    "id": "o05",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "beginner",
+    "board": [
+      "Ks",
+      "7h",
+      "2d"
+    ],
+    "players": [
+      [
+        "Kh",
+        "7c"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o05",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "full_house"
+    }
+  },
+  {
+    "id": "o06",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "7s",
+      "Kc",
+      "2d"
+    ],
+    "players": [
+      [
+        "7h",
+        "7c"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o06",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "full_house"
+    }
+  },
+  {
+    "id": "o07",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "7s",
+      "Kc",
+      "2d",
+      "9h"
+    ],
+    "players": [
+      [
+        "7h",
+        "7c"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o07",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "full_house"
+    }
+  },
+  {
+    "id": "o08",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "Th",
+      "Jh",
+      "2c"
+    ],
+    "players": [
+      [
+        "8h",
+        "9h"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o08",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight_or_flush"
+    }
+  },
+  {
+    "id": "o09",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "6h",
+      "8h",
+      "Kc"
+    ],
+    "players": [
+      [
+        "9h",
+        "Th"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o09",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight_or_flush"
+    }
+  },
+  {
+    "id": "o10",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "7c",
+      "5h",
+      "8s"
+    ],
+    "players": [
+      [
+        "Js",
+        "9d"
+      ]
+    ],
+    "question_key": "question.outs_cards",
+    "explanation_key": "lesson.o10",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "outs",
+      "target": "straight"
+    }
+  },
+  {
+    "id": "o11",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "2h",
+      "5h",
+      "8h",
+      "Jh"
+    ],
+    "players": [
+      [
+        "As",
+        "Kd"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o11",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "flush"
+    }
+  },
+  {
+    "id": "o12",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "intermediate",
+    "board": [
+      "7s",
+      "Kc",
+      "2d"
+    ],
+    "players": [
+      [
+        "7h",
+        "7c"
+      ]
+    ],
+    "question_key": "question.outs_cards",
+    "explanation_key": "lesson.o12",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "outs",
+      "target": "four_of_a_kind"
+    }
+  },
+  {
+    "id": "o13",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "advanced",
+    "board": [
+      "Ah",
+      "Jh",
+      "2c"
+    ],
+    "players": [
+      [
+        "Kh",
+        "Qh"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o13",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight_or_flush"
+    }
+  },
+  {
+    "id": "o14",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "advanced",
+    "board": [
+      "2h",
+      "3h",
+      "Kc",
+      "9d"
+    ],
+    "players": [
+      [
+        "Ah",
+        "4h"
+      ]
+    ],
+    "question_key": "question.outs",
+    "explanation_key": "lesson.o14",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "outs",
+      "target": "straight_or_flush"
+    }
+  },
+  {
+    "id": "o15",
+    "version": 1,
+    "category": "outs",
+    "difficulty": "advanced",
+    "board": [
+      "7s",
+      "7h",
+      "Kd",
+      "2c"
+    ],
+    "players": [
+      [
+        "Ks",
+        "Qh"
+      ]
+    ],
+    "question_key": "question.outs_cards",
+    "explanation_key": "lesson.o15",
+    "answer_spec": "card_selection",
+    "rule": {
+      "type": "outs",
+      "target": "full_house"
+    }
+  },
+  {
+    "id": "p01",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "beginner",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p01",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 150,
+      "call": 50,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p02",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "beginner",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p02",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 100,
+      "call": 100,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p03",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "beginner",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p03",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 200,
+      "call": 100,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p04",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "beginner",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p04",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 400,
+      "call": 100,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p05",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "beginner",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p05",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 275,
+      "call": 50,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p06",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p06",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 160,
+      "call": 90,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p07",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p07",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 250,
+      "call": 100,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p08",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p08",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 350,
+      "call": 150,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p09",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.call",
+    "explanation_key": "lesson.p09",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 150,
+      "call": 50,
+      "equity_bps": 3000
+    }
+  },
+  {
+    "id": "p10",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.call",
+    "explanation_key": "lesson.p10",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 200,
+      "call": 100,
+      "equity_bps": 3000
+    }
+  },
+  {
+    "id": "p11",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.call",
+    "explanation_key": "lesson.p11",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 120,
+      "call": 40,
+      "equity_bps": 2500
+    }
+  },
+  {
+    "id": "p12",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "intermediate",
+    "board": [],
+    "players": [],
+    "question_key": "question.call",
+    "explanation_key": "lesson.p12",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 450,
+      "call": 50,
+      "equity_bps": 900
+    }
+  },
+  {
+    "id": "p13",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "advanced",
+    "board": [],
+    "players": [],
+    "question_key": "question.pot",
+    "explanation_key": "lesson.p13",
+    "answer_spec": "numeric",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 175,
+      "call": 75,
+      "equity_bps": null
+    }
+  },
+  {
+    "id": "p14",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "advanced",
+    "board": [],
+    "players": [],
+    "question_key": "question.call",
+    "explanation_key": "lesson.p14",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 333,
+      "call": 67,
+      "equity_bps": 1675
+    }
+  },
+  {
+    "id": "p15",
+    "version": 1,
+    "category": "pot_odds",
+    "difficulty": "advanced",
+    "board": [],
+    "players": [],
+    "question_key": "question.call",
+    "explanation_key": "lesson.p15",
+    "answer_spec": "single_choice",
+    "rule": {
+      "type": "pot_odds",
+      "pot": 999,
+      "call": 1,
+      "equity_bps": 9
+    }
+  }
+]

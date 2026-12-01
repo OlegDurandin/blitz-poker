@@ -29,6 +29,21 @@ enum Request {
         opponent: Opponent,
     },
     NewTutorial,
+    ChallengesCatalog,
+    ChallengesGenerateMath {
+        seed: String,
+    },
+    ChallengesDaily {
+        day: String,
+    },
+    ChallengesGenerate {
+        seed: String,
+        winners: bool,
+    },
+    ChallengesGrade {
+        id: String,
+        answer: poker_core::challenges::Answer,
+    },
     /// Load and validate a stored snapshot.
     View {
         state: Box<Match>,
@@ -258,7 +273,12 @@ fn run(request: Request) -> Result<(Match, Option<PlayerAction>), EngineError> {
             state.next_hand()?;
             Ok((*state, None))
         }
-        Request::History { .. }
+        Request::ChallengesGenerateMath { .. }
+        | Request::ChallengesCatalog
+        | Request::ChallengesDaily { .. }
+        | Request::ChallengesGenerate { .. }
+        | Request::ChallengesGrade { .. }
+        | Request::History { .. }
         | Request::Replay { .. }
         | Request::TableNew { .. }
         | Request::TableView { .. }
@@ -276,6 +296,23 @@ pub fn handle(request: &str) -> String {
         Err(e) => return fail("bad_request", e.to_string()),
     };
     let request = match request {
+        Request::ChallengesGenerateMath { seed } => return match parse_seed(&seed) {
+            Ok(seed) => serde_json::json!({"ok": true, "challenge": poker_core::challenges::generator::generate_math(seed)}).to_string(),
+            Err(e) => fail("bad_request", e.to_string()),
+        },
+        Request::ChallengesCatalog => return serde_json::json!({"ok": true, "version": poker_core::challenges::CATALOG_VERSION, "challenges": poker_core::challenges::catalog::catalog()}).to_string(),
+        Request::ChallengesDaily { day } => return match poker_core::challenges::catalog::daily(&day) {
+            Ok(challenges) => serde_json::json!({"ok": true, "challenges": challenges}).to_string(),
+            Err(e) => fail("bad_request", e.into()),
+        },
+        Request::ChallengesGenerate { seed, winners } => return match parse_seed(&seed) {
+            Ok(seed) => serde_json::json!({"ok": true, "challenge": poker_core::challenges::generator::generate(seed, winners)}).to_string(),
+            Err(e) => fail("bad_request", e.to_string()),
+        },
+        Request::ChallengesGrade { id, answer } => return match poker_core::challenges::resolve(&id).ok_or("challenge_id").and_then(|c| poker_core::challenges::grade(&c, &answer)) {
+            Ok(feedback) => serde_json::json!({"ok": true, "feedback": feedback}).to_string(),
+            Err(e) => fail("bad_request", e.into()),
+        },
         Request::History { mut state } => {
             return match load(&mut state) {
                 Ok(()) => serde_json::to_string(&HistoryResponse {

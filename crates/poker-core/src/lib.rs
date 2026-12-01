@@ -2,6 +2,7 @@
 //! state machine and hand history. No UI code computes any of this on its own.
 
 pub mod card;
+pub mod challenges;
 pub mod engine;
 pub mod eval;
 pub mod history;

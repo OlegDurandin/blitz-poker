@@ -3027,3 +3027,95 @@ button.home-profile { background: transparent; color: inherit; border: 0; font: 
 .solo-fallback { display: grid; gap: 12px; max-width: 420px; color: #c1d3e5; font-size: 14px; }
 .daily-heading > strong { min-width: 0; overflow-wrap: anywhere; }
 .daily-play { z-index: 1; }
+
+/* Poker Challenges: the concept's forest green and gold, scoped to this mode. */
+.challenges-home-card { border: 1px solid #486658; background: linear-gradient(120deg, #213e31, #192e28); }
+.challenges-home-card > span:nth-child(2) { min-width: 0; }
+.challenges-home-card small { white-space: normal; }
+.challenges-emblem { color: #d3ae61; font-size: 32px; }
+.challenges-continue { color: #d9bd80; font-weight: 700; }
+.challenges-screen { --text-secondary: #b6cbbf; --bg-surface: #192e27; --border: #31483e; width: 100%; min-height: 100dvh; padding: 12px 16px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 20px; background: #0e1e18; }
+.challenges-screen .btn--primary { background: #c6a45f; color: #10251c; font-weight: 700; }
+.challenges-screen .btn--primary:active { background: #b99a59; }
+.challenges-screen .btn--secondary { background: #233e32; border-color: #476254; }
+.challenges-screen .btn--ghost { color: #c6d4cc; }
+.challenges-nav { display: flex; justify-content: space-between; gap: 8px; }
+.challenges-nav .btn { padding-inline: 8px; font-size: 14px; }
+.challenges-intro { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.challenge-streak { color: #d6b36e; font-size: 20px; white-space: nowrap; }
+.challenge-task, .challenge-summary { display: flex; flex-direction: column; gap: 18px; }
+.challenges-screen h1 { font-size: clamp(24px, 6vw, 32px); line-height: 1.25; }
+.challenges-screen h2 { font-size: 21px; }
+.challenges-screen p { line-height: 1.5; }
+.challenge-note { color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.challenge-category { color: #c4a767; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.challenge-panel, .challenge-math { padding: 20px; border: 1px solid transparent; border-radius: 20px; background: var(--bg-surface); display: flex; flex-direction: column; gap: 12px; }
+.challenge-daily { background: #1b382a; gap: 16px; }
+.challenge-daily h2 { font-size: 32px; }
+.challenge-daily > p, .challenge-kicker { color: #b6cbbf; }
+.challenge-kicker { font-size: 13px; letter-spacing: .6px; }
+.challenge-eyebrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+.challenge-progress { display: block; width: 100%; height: 7px; border: none; border-radius: 9px; overflow: hidden; accent-color: #7dca9e; background: #3b5146; }
+.challenge-progress::-webkit-progress-bar { background: #3b5146; border-radius: 9px; }
+.challenge-progress::-webkit-progress-value { background: #7dca9e; border-radius: 9px; }
+.challenge-segments { display: flex; gap: 5px; width: 100%; }
+.challenge-segments > span { flex: 1; height: 5px; border-radius: 8px; background: #3a5146; }
+.challenge-segments > .is-filled { background: #7dca9e; }
+.challenge-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.challenge-category-button { text-align: left; cursor: pointer; min-height: 148px; padding: 16px; align-items: flex-start; }
+.challenge-category-button:hover { border-color: #8cae9c; }
+.challenge-category-button strong { font-size: 18px; font-weight: 500; }
+.challenge-category-button > span { font-size: 17px; color: #adc5b6; }
+.challenge-category-button small { color: var(--text-secondary); line-height: 1.4; font-size: 11px; }
+.challenge-category-icon { color: #ccaa60; margin-bottom: 5px; }
+.challenge-review { display: flex; flex-direction: row; align-items: center; text-align: left; gap: 12px; cursor: pointer; }
+.challenge-review > span:first-child { color: #ccaa60; font-size: 30px; }
+.challenge-review > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.challenge-review small { color: var(--text-secondary); font-size: 13px; line-height: 1.4; }
+.challenge-review:disabled { opacity: .7; cursor: default; }
+.challenge-daily-first { display: flex; flex-direction: column; gap: 6px; }
+.challenge-daily-first small { color: var(--text-secondary); line-height: 1.5; }
+.challenge-felt { background: #20583e; border-radius: 26px; padding: 22px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+.challenge-felt p { color: #c0d8c8; font-size: 14px; margin-block: 4px; }
+.challenge-cards { display: flex; justify-content: center; gap: 6px; }
+.challenge-cards--wrap { flex-wrap: wrap; }
+.challenge-players { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; }
+.challenge-player { text-align: center; }
+.challenge-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 14px 0 20px; }
+.challenge-option { border: 1px solid #476253; background: var(--bg-surface); border-radius: 14px; min-height: 52px; padding: 12px 8px; cursor: pointer; }
+.challenge-option[aria-pressed=true] { border-color: #d6b16a; box-shadow: inset 0 0 0 1px #d6b16a; background: #304936; }
+.challenge-card-choice { background: none; border: 2px solid transparent; border-radius: 8px; padding: 0; cursor: pointer; display: inline-flex; }
+.challenge-card-choice[aria-pressed=true] { border-color: #ddbd77; box-shadow: 0 0 0 2px #866a31; transform: translateY(-3px); }
+.challenge-input { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 20px; }
+.challenge-input input { width: 100%; padding: 16px; border: 1px solid #688575; border-radius: 12px; background: #12281e; color: white; font: inherit; font-size: 24px; }
+.challenge-input small { color: var(--text-secondary); line-height: 1.5; }
+.challenge-deck { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 14px 0; }
+.challenge-deck legend { color: var(--text-secondary); font-size: 13px; padding: 0 6px; }
+.challenge-deck-row { display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin-top: 12px; min-height: 46px; }
+.challenge-deck-row > button:first-child { width: 40px; min-height: 44px; background: #234532; border: 1px solid #476253; border-radius: 10px; cursor: pointer; }
+.challenge-deck-row > button:first-child[aria-pressed=true] { outline: 2px solid #ddbd77; }
+.challenge-feedback { display: flex; flex-direction: column; gap: 14px; border: 1px solid #577963; border-radius: 20px; background: #1b3427; padding: 18px; }
+.challenge-feedback.is-correct h2 { color: #a4e7be; }
+.challenge-feedback.is-incorrect h2 { color: #ffce9d; }
+.challenge-feedback > strong { line-height: 1.6; overflow-wrap: anywhere; }
+.challenge-feedback .challenge-cards { margin-top: 10px; }
+.challenge-formula { padding: 14px; background: #10251a; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.challenge-score { font-size: 24px; font-weight: 700; }
+.challenge-statistics { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+@media (max-width: 360px) {
+  .challenges-screen { padding-inline: 10px; }
+  .challenge-panel { padding: 14px; }
+  .challenge-cards { gap: 4px; }
+  .challenge-felt .card--sm { width: 45px; height: 64px; }
+  .challenge-deck-row { gap: 8px; }
+}
+.column--challenges { min-width: 0; }
+.challenges-screen, .challenges-intro h1, .challenge-panel { min-width: 0; }
+.challenges-screen .button-row { flex-wrap: wrap; }
+.challenges-screen .button-row > .btn { min-width: 0; flex-basis: 110px; white-space: normal; }
+.challenges-screen .btn--primary { box-shadow: none; }
+.challenges-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.challenge-deck .challenge-card-choice { min-width: 36px; min-height: 48px; align-items: center; justify-content: center; }
+.challenges-home-entry { border: 1px solid #486658; border-radius: 18px; overflow: hidden; background: #192e28; }
+.challenges-home-entry .challenges-home-card { border: 0; border-radius: 0; width: 100%; }
+.challenges-home-entry .challenges-continue { border-radius: 0; border-top: 1px solid #486658; color: #d9bd80; }

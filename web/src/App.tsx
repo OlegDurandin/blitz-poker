@@ -1,3 +1,4 @@
+import { Challenges, ChallengesCard } from './challenges/Challenges';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DailyCard, DailyScreen } from './daily/DailyChallenges';
 import { useDailyChallenges } from './daily/useDailyChallenges';
@@ -35,6 +36,7 @@ import { TableOnline } from './screens/TableOnline';
 type Screen =
   | { name: 'loading' }
   | { name: 'home' }
+  | { name: 'challenges'; resume?: boolean }
   | { name: 'table' }
   | { name: 'result' }
   /** "Третий не лишний": a table with bots, and its standings. */
@@ -68,8 +70,8 @@ export function App() {
   const [opponent, setOpponent] = useState<Opponent>(() => storage.loadOpponent());
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tablePickerOpen, setTablePickerOpen] = useState(false);
-  const game = useGame({ paused: dailyOpen || profileOpen || menuOpen || rulesOpen || confirm !== null });
-  const ring = useTableGame({ paused: dailyOpen || profileOpen || menuOpen || rulesOpen || confirm !== null });
+  const game = useGame({ paused: screen.name === 'challenges' || dailyOpen || profileOpen || menuOpen || rulesOpen || confirm !== null });
+  const ring = useTableGame({ paused: screen.name === 'challenges' || dailyOpen || profileOpen || menuOpen || rulesOpen || confirm !== null });
   const duel = useDuel(screen.name === 'duel' || screen.name === 'table_online');
 
   const roomView = duel.state.room?.game;
@@ -133,7 +135,7 @@ export function App() {
   const queuedInvite = useRef<string | null>(null);
   const openInvite = useCallback((id: string) => {
     if (!PVP_URL) return;
-    if (['loading', 'table', 'ring', 'save_error', 'engine_error'].includes(screenRef.current.name)) {
+    if (['loading', 'table', 'ring', 'challenges', 'save_error', 'engine_error'].includes(screenRef.current.name)) {
       queuedInvite.current = id;
       return;
     }
@@ -326,6 +328,7 @@ export function App() {
           onSkipTutorial={skipTutorial}
           onRules={() => setRulesOpen(true)}
           onStats={openStats}
+          challengesCard={<ChallengesCard onOpen={() => setScreen({ name: 'challenges' })} onContinue={() => setScreen({ name: 'challenges', resume: true })} />}
           dailyCard={<DailyCard state={daily} onOpen={() => setDailyOpen(true)} />}
           onProfile={PVP_URL && (platform.canHost || devUserId() !== null) ? () => setProfileOpen(true) : undefined}
           onDuel={
@@ -353,6 +356,9 @@ export function App() {
           hasSavedTable={tableStorage.load().kind === 'ok'}
         />
       );
+      break;
+    case 'challenges':
+      content = <Challenges onExit={goHome} resume={screen.resume} />;
       break;
     case 'ring':
       content = ringView ? (
@@ -522,11 +528,11 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="column" hidden={profileOpen || dailyOpen} inert={profileOpen || dailyOpen}>
+      <div className={screen.name === 'challenges' ? 'column column--challenges' : 'column'} hidden={profileOpen || dailyOpen} inert={profileOpen || dailyOpen}>
         {screen.name === 'table' && view?.kind !== 'tutorial' && <p className="local-mode-note" role="status">Локальная игра · результаты не засчитываются в задачи дня</p>}
         {content}
       </div>
-      {profileOpen && !dailyOpen && <ProfileScreen dailyCount={daily.data ? `${daily.data.completed_count}/${daily.data.total_count}` : undefined} onDaily={() => setDailyOpen(true)} onClose={() => setProfileOpen(false)} onStart={() => { setProfileOpen(false); onStart(); }} />}
+      {profileOpen && !dailyOpen && <ProfileScreen onChallenges={() => { setProfileOpen(false); setScreen({ name: 'challenges' }); }} dailyCount={daily.data ? `${daily.data.completed_count}/${daily.data.total_count}` : undefined} onDaily={() => setDailyOpen(true)} onClose={() => setProfileOpen(false)} onStart={() => { setProfileOpen(false); onStart(); }} />}
 
       {dailyOpen && <DailyScreen state={daily} onClose={() => setDailyOpen(false)} onPlay={() => {
         setDailyOpen(false); setProfileOpen(false);

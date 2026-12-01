@@ -332,3 +332,6 @@ export const storage = {
     return write(KEYS.archiveIndex, JSON.stringify(ids.slice(0, ARCHIVE_LIMIT)));
   },
 };
+
+/** Shared best-effort JSON storage transport for independently versioned features. */
+export { read as readLocal, write as writeLocal };

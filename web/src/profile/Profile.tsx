@@ -1,3 +1,4 @@
+import { ChallengesProfile } from '../challenges/Challenges';
 import { useEffect, useState } from 'react';
 import { PlayingCard } from '../components/PlayingCard';
 import { describeHand } from '../game/format';
@@ -7,7 +8,7 @@ import { personal, syncLocal, type MatchPage, type MatchRow, type Mode, type Pro
 
 const MODES: Record<Mode, string> = { all: 'Все', solo: 'Соло', duel: 'Дуэли', table: 'Столы' };
 const ACHIEVEMENTS = { first_match: 'Первый матч', first_win: 'Первая победа', ten_matches: '10 матчей', three_win_streak: 'Три победы подряд' };
-export function ProfileScreen({ onClose, onStart, onDaily, dailyCount }: { onClose: () => void; onStart: () => void; onDaily?: () => void; dailyCount?: string }) {
+export function ProfileScreen({ onClose, onStart, onDaily, dailyCount, onChallenges }: { onClose: () => void; onStart: () => void; onDaily?: () => void; dailyCount?: string; onChallenges?: () => void }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [mode, setMode] = useState<Mode>('all');
   const [source, setSource] = useState<Source>('all');
@@ -68,6 +69,7 @@ export function ProfileScreen({ onClose, onStart, onDaily, dailyCount }: { onClo
         {page.next_cursor && <button className="btn btn--secondary btn--block" disabled={busy} onClick={() => void loadMore()}>Показать ещё</button>}
       </section>}
 
+      {onChallenges && <ChallengesProfile onOpen={onChallenges} />}
       {profile && <section><h2>Достижения</h2><ul className="profile-achievements">{Object.entries(ACHIEVEMENTS).map(([key, name]) => { const a = profile.achievements.find(a => a.key === key); return <li key={key} className={a ? 'is-unlocked' : ''}><span aria-hidden="true">{a ? '✓' : '○'}</span> {name}<small>{a ? new Date(a.unlocked_at).toLocaleDateString('ru-RU') : 'Пока не открыто'}</small></li>; })}</ul></section>}
       <p className="profile-note">Статистика ведётся с обновления 3.2</p>
     </div>
